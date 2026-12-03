@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*openapi*.{yaml,yml,json}"
+---
+
 # REST and OpenAPI Rules
 
 These rules apply to every REST API described in OpenAPI 3.1. They apply `rules/api/design/general_rules.md` to REST. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined there. "General Rule n" refers to that file.

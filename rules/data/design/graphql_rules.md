@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*.{graphql,gql}"
+---
+
 # GraphQL Data Model Rules
 
 These rules apply when you express a data model as a GraphQL schema. They apply `rules/data/design/general_rules.md` to GraphQL, alongside `rules/api/design/graphql_rules.md`. Both of those files win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "Data Rule n" refers to `rules/data/design/general_rules.md`, and "API GraphQL Rule n" to `rules/api/design/graphql_rules.md`. Rule numbers match across the three data technology files. Data Rules 1, 2, 5, 9 and 16 need no GraphQL-specific form and apply as written.
@@ -38,7 +43,7 @@ enum OrderStatus { DRAFT SUBMITTED APPROVED }
 
 ```graphql
 type Party {
-  dateOfBirth: Date                       # model: dateOfBirth: Date?
+  dateOfBirth: Date                       # model: dateOfBirth?: Date
   dateOfBirthMissingReason: MissingReason
   contactPoints: [ContactPoint!]!
 }
@@ -55,7 +60,7 @@ type Subscription { subscriptionId: UUID! customerId: UUID! planId: UUID! status
 
 ## Rule 6: Model time, history and audit
 
-- Validity MUST use `effectiveFrom` and a nullable `effectiveTo`, where `null` means no end. Recording time MUST use `recordedAt` (Data Rule 11).
+- Validity MUST use `effectiveFrom` and a nullable `effectiveTo`, where absence means no end. Recording time MUST use `recordedAt` (Data Rule 11).
 - History MUST be its own type with one entry per change, such as `OrderStatusChange`.
 - An audited type MUST implement the shared `Auditable` interface.
 

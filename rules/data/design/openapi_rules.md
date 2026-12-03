@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*openapi*.{yaml,yml,json}"
+---
+
 # OpenAPI Data Model Rules
 
 These rules apply when you express a data model as OpenAPI 3.1 schemas. They apply `rules/data/design/general_rules.md` to OpenAPI, alongside `rules/api/design/openapi_rules.md`. Both of those files win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "Data Rule n" refers to `rules/data/design/general_rules.md`, and "API OpenAPI Rule n" to `rules/api/design/openapi_rules.md`. Rule numbers match across the three data technology files. Data Rules 1, 2, 5, 9 and 16 need no OpenAPI-specific form and apply as written.
@@ -31,15 +36,15 @@ OrderStatus:
 
 ## Rule 4: Map missing data
 
-- An attribute marked `?` (Data Rule 6) MUST stay in `required` and add `"null"` to its type, written as API OpenAPI Rule 7 requires. The property is always present, and `null` states the absence.
+- An attribute marked `?` (Data Rule 6) MUST be left out of `required` and MUST NOT be nullable. Leaving the property out states the absence.
 - A collection MUST NOT be marked `?`. It MUST be required and not nullable.
 - A required string MUST set `minLength: 1`.
 - Where the reason for absence matters, add a `<property>MissingReason` property that references `MissingReason`.
 
 ```yaml
-required: [dateOfBirth, contactPoints]
+required: [contactPoints]
 properties:
-  dateOfBirth: { oneOf: [{ $ref: "#/components/schemas/Date" }, { type: "null" }] }  # model: Date?
+  dateOfBirth: { $ref: "#/components/schemas/Date" }   # model: dateOfBirth?: Date
   dateOfBirthMissingReason: { $ref: "../shared/schemas.yaml#/MissingReason" }
   contactPoints: { type: array, items: { $ref: "#/components/schemas/ContactPoint" } }
 ```
@@ -55,7 +60,7 @@ Subscription:
 
 ## Rule 6: Model time, history and audit
 
-- Validity MUST use `effectiveFrom` and a nullable `effectiveTo`, where `null` means no end. Recording time MUST use `recordedAt` (Data Rule 11).
+- Validity MUST use `effectiveFrom` and an optional `effectiveTo`, where absence means no end. Recording time MUST use `recordedAt` (Data Rule 11).
 - History MUST be its own schema with one entry per change, such as `OrderStatusChange`.
 - An audited schema MUST include the shared `Auditable` schema through `allOf` (Rule 14).
 
@@ -94,9 +99,7 @@ Party:
   type: object
   x-classification: INTERNAL
   properties:
-    dateOfBirth:
-      oneOf: [{ $ref: "#/components/schemas/Date" }, { type: "null" }]
-      x-classification: PERSONAL
+    dateOfBirth: { $ref: "#/components/schemas/Date", x-classification: PERSONAL }
 ```
 
 ## Rule 12: New request properties are optional

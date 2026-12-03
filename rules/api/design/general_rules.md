@@ -1,3 +1,11 @@
+---
+paths:
+  - "**/*.tsp"
+  - "**/*.proto"
+  - "**/*.{graphql,gql}"
+  - "**/*openapi*.{yaml,yml,json}"
+---
+
 # API Design General Principles
 
 These rules apply to every API, whatever the style (REST, GraphQL, RPC) or stack (HTTP, protobuf, SOAP). Use them when you design, review or generate API code. Technology files add detail but never override this file: `rules/api/design/graphql_rules.md`, `rules/api/design/openapi_rules.md`, `rules/api/design/protobuf_rules.md`. MUST and MUST NOT are absolute. SHOULD can be broken only for a reason recorded in a comment next to the exception and approved by the API's owner. MAY is optional.

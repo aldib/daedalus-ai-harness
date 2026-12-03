@@ -1,3 +1,11 @@
+---
+paths:
+  - "**/*.tsp"
+  - "**/*.proto"
+  - "**/*.{graphql,gql}"
+  - "**/*openapi*.{yaml,yml,json}"
+---
+
 # Data Modelling Rules
 
 These rules apply to every data model, whatever the storage or notation (relational, document, JSON Schema, OpenAPI, GraphQL, protobuf). Technology files apply them to one notation and never override this file: `rules/data/design/graphql_rules.md`, `rules/data/design/openapi_rules.md`, `rules/data/design/protobuf_rules.md`. Identifier, date and money rules live in `rules/api/design/general_rules.md` and apply here. That file wins in any conflict. MUST, SHOULD and MAY are used as defined there. "API Rule n" refers to that file.
@@ -35,7 +43,7 @@ Document the reason for every one-to-one that remains.
 
 ## Rule 6: Model missing data intentionally
 
-A field MUST be required unless its absence is a documented state. Mark such a field with `?` after its type, such as `note: String?`. The technology files map `?` to their own notation. Where the reason for absence matters, model it with a sibling field of the shared `MissingReason` enum: `NOT_APPLICABLE`, `NOT_YET_KNOWN`, `UNKNOWN`, `NOT_PROVIDED`, `KNOWN_NONE`.
+A field MUST be required unless its absence is a documented state. Mark such a field with `?` after its name, as TypeSpec does, such as `note?: string`. A `?` field may be left out, and its absence is the documented state. The technology files map `?` to their own notation. Where the reason for absence matters, model it with a sibling field of the shared `MissingReason` enum: `NOT_APPLICABLE`, `NOT_YET_KNOWN`, `UNKNOWN`, `NOT_PROVIDED`, `KNOWN_NONE`.
 
 - MUST NOT use magic values such as `0`, `-1`, `N/A` or `9999-12-31` for missing.
 - MUST NOT use an empty string for `null`.

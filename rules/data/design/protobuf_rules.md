@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*.proto"
+---
+
 # Protobuf Data Model Rules
 
 These rules apply when you express a data model as proto3 messages. They apply `rules/data/design/general_rules.md` to protobuf, alongside `rules/api/design/protobuf_rules.md`. Both of those files win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "Data Rule n" refers to `rules/data/design/general_rules.md`, and "API Protobuf Rule n" to `rules/api/design/protobuf_rules.md`. Rule numbers match across the three data technology files. Data Rules 1, 2, 5, 9 and 16 need no protobuf-specific form and apply as written.
@@ -40,7 +45,7 @@ enum OrderStatus {
 - Where the reason for absence matters, add a `<field>_missing_reason` field of type `MissingReason`.
 
 ```proto
-optional string date_of_birth = 3;  // model: dateOfBirth: Date?
+optional string date_of_birth = 3;  // model: dateOfBirth?: Date
 example.shared.v1.MissingReason date_of_birth_missing_reason = 4;
 string legal_name = 5 [(buf.validate.field).string.min_len = 1];
 ```
@@ -58,7 +63,7 @@ message Subscription { ... }
 
 - Validity MUST use `effective_from` and an `optional` `effective_to`, where unset means no end. Recording time MUST use `recorded_at` (Data Rule 11). All are strings as API Protobuf Rule 8 requires.
 - History MUST be its own message with one entry per change, such as `OrderStatusChange`.
-- An audited message MUST hold the shared `Auditable` message in a required field named `auditable`, because protobuf has no mixins.
+- An audited message MUST include the shared `Auditable` fields, numbered from 1000 (Rule 12).
 
 ## Rule 7: Reference data is an enum or an entity
 
@@ -111,7 +116,7 @@ message Party {
 
 ## Rule 12: Number new fields in order
 
-Assign field numbers from 1, in the order the attributes appear in the model (Data Rule 18). Give a new field the next unused number. MUST NOT renumber an existing field. Retire and reserve fields as API Protobuf Rule 13 requires.
+Number a message's own fields from 1 to 999, in the order the attributes appear in the model (Data Rule 18). Number attribute-set fields from 1000, so they never collide with a message's own fields. Give a new field the next unused number. MUST NOT renumber an existing field. Retire and reserve fields as API Protobuf Rule 13 requires.
 
 ## Rule 13: Comment every element
 
@@ -119,7 +124,7 @@ Every message, field, enum, enum value, service and RPC MUST have a leading comm
 
 ## Rule 14: Map inheritance to a required oneof
 
-A parent type (Data Rule 20) MUST be a message that holds the shared fields and a `oneof` of variant messages. The `oneof` case replaces the discriminator enum and MUST be required. An attribute set is a shared message held in a field (Rule 6). MUST NOT hold an entity message in a field only to borrow its fields.
+A parent type (Data Rule 20) MUST be a message that holds the shared fields and a `oneof` of variant messages. The `oneof` case replaces the discriminator enum and MUST be required. An attribute set's fields are copied into each message that uses it, numbered from 1000 (Rule 12). MUST NOT hold an entity message in a field only to borrow its fields.
 
 ```proto
 message Payment {

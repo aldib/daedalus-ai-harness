@@ -1,0 +1,6 @@
+{
+  "name": "design-rules",
+  "version": "0.1.0",
+  "description": "Rules and skills for designing APIs (OpenAPI, GraphQL, protobuf) and data models (TypeSpec), reviewing work against them, and writing new rule files.",
+  "keywords": ["api-design", "data-modelling", "typespec", "openapi", "graphql", "protobuf", "rules"]
+}
