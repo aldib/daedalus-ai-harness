@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Repository Overview
 
-This repository holds shared Markdown rule files and ships them as the Claude Code plugin `design-rules`. The repository is also its own marketplace, `agent-shared-rules`. Every change MUST follow the authoring rules below.
+This repository holds shared Markdown rule files and ships them as the Claude Code plugin `software-development-rules`. The repository is also its own marketplace, `agent-shared-rules`. Every change MUST follow the authoring rules below.
 
 - `rules/` holds the rules. Each file carries `paths:` frontmatter, so a project can also link it into `.claude/rules/`.
 - `skills/` holds the skills that load the rules: `design-api`, `model-data`, `review-against-rules` and `write-rule-file`. A skill MUST read rule files through `${CLAUDE_PLUGIN_ROOT}` and MUST NOT copy their content.
@@ -16,7 +16,7 @@ This repository holds shared Markdown rule files and ships them as the Claude Co
 | Validate the plugin | `claude plugin validate .` |
 | Run every eval | `claude plugin eval .` |
 | Run one eval once | `claude plugin eval . --case <case-name> --runs 1` |
-| Install in another project | `/plugin marketplace add <repo>`, then `/plugin install design-rules@agent-shared-rules` |
+| Install in another project | `/plugin marketplace add <repo>`, then `/plugin install software-development-rules@agent-shared-rules` |
 
 # Rule File Authoring Rules
 

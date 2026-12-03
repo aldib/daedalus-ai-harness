@@ -1,10 +1,10 @@
 {
   "name": "agent-shared-rules",
-  "description": "Shared design rules for Claude.",
+  "description": "Shared design  and implementation rules for Claude.",
   "owner": { "name": "Alessandro Di Bella" },
   "plugins": [
     {
-      "name": "design-rules",
+      "name": "software-development-rules",
       "source": "./",
       "description": "API and data design rules, with skills to apply, review and author them."
     }
