@@ -1,0 +1,1 @@
+For Protobuf, auto-assign sequential field numbers starting at 1, and reserve removed fields if specified.
