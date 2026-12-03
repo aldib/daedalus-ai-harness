@@ -1,12 +1,21 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# Repository Overview
+
+This repository holds shared Markdown rule files that other projects load into Claude and other agents. It has no code, build, lint or test commands. The deliverables are the files under `rules/`. Every change to them MUST follow the authoring rules below.
+
 # Rule File Authoring Rules
 
-These project details a set of rules that apply to every rule or skill written for Claude, such as `CLAUDE.md` or any file of project rules. They keep rule files short, clear and reliably followed. MUST, SHOULD and MUST NOT carry their usual meaning.
+This section details a set of rules that apply to every rule or skill written for Claude, such as `CLAUDE.md` or any file of project rules. They keep rule files short, clear and reliably followed. MUST, SHOULD and MUST NOT carry their usual meaning.
 
 ## Rule 1: Give each file one topic
 
 A rule file covers one subject, such as API design, GraphQL modelling or data modelling.
 
-- Name the file after its topic, such as `api-design-general-principles.md`.
+- Name the file after its topic, such as `graphql_rules.md`, and place it under `rules/<artefact>/<phase>/`.
+- Refer to another rule file by its repo path, such as `rules/api/design/general_rules.md`.
 - Split a file that covers two subjects.
 - Put rules that apply everywhere in a general file. Put technology-specific rules in their own files.
 - Do not repeat a rule in several files. Point to the file that owns it.
@@ -119,11 +128,23 @@ A rule is only good if Claude follows it.
 
 # Folder Structure
 
-The first level of the folder structure defines the type artefact the rules apply to. For example:
+Rule files live at `rules/<artefact>/<phase>/<topic>_rules.md`.
 
-`api`: Application Programming Interfaces
-`data`: Data models
+The first level under `rules/` names the type of artefact the rules apply to:
 
-The second level of the folder structure defines what phases of the authoring process the rules apply to. For example:
-`design`: Design and modelling principles
-`implementation`: Implementation guideline, conventions, and standards
+- `api`: Application Programming Interfaces
+- `data`: Data models
+
+The second level names the phase of the authoring process the rules apply to:
+
+- `design`: Design and modelling principles
+- `implementation`: Implementation guidelines, conventions and standards (no files yet)
+
+Each phase folder has one `general_rules.md` and one file per technology: `graphql_rules.md`, `openapi_rules.md`, `protobuf_rules.md`.
+
+# Precedence Between Files
+
+- `rules/api/design/general_rules.md` is the root file. It defines MUST, SHOULD and MAY, and owns the rules on UUIDs, ISO 8601, naming suffixes, money and errors.
+- Technology files apply a general file to one technology. The general file wins in any conflict.
+- `rules/data/design/general_rules.md` defers to `rules/api/design/general_rules.md` for identifiers, dates and money.
+- When you change a rule owned by a general file, check every file that refers to it (Rule 13).

@@ -1,10 +1,10 @@
 # Data Modelling Rules
 
-These rules apply to every data model, whatever the storage or notation (relational, document, JSON Schema, OpenAPI, GraphQL, protobuf). Identifier, date and money rules live in `api-design-general-principles.md` and apply here. That file wins in any conflict. MUST, SHOULD and MAY are used as defined there.
+These rules apply to every data model, whatever the storage or notation (relational, document, JSON Schema, OpenAPI, GraphQL, protobuf). Technology files apply them to one notation and never override this file: `rules/data/design/graphql_rules.md`, `rules/data/design/openapi_rules.md`, `rules/data/design/protobuf_rules.md`. Identifier, date and money rules live in `rules/api/design/general_rules.md` and apply here. That file wins in any conflict. MUST, SHOULD and MAY are used as defined there. "API Rule n" refers to that file.
 
 ## Rule 1: Model the real-world domain
 
-Entities MUST represent business concepts, named in the business's words and agreed with domain experts. Each entity MUST have a clear boundary, and each business rule MUST have one meaning. MUST NOT model screens, files or batch jobs as entities.
+Entities MUST represent business concepts, named in the business's words and agreed with domain experts. Each entity MUST have a clear boundary. MUST NOT model screens, files or batch jobs as entities.
 
 Example: `Order` is a domain concept. `OrderScreenData` is not.
 
@@ -16,7 +16,7 @@ Example: split `Customer` into `Party`, `ContactPoint` and `Account`.
 
 ## Rule 3: Name roles in relationships
 
-Name each reference by its role, not its type, such as `buyerId` and `approverId`. State the cardinality and optionality of both sides. A relationship that carries its own facts MUST be an entity, such as `Ownership` with a `percentage`.
+MUST name each reference by its role, not its type, such as `buyerId` and `approverId`. MUST state the cardinality and optionality of both sides. A relationship that carries its own facts MUST be an entity, such as `Ownership` with a `percentage`.
 
 ## Rule 4: Prefer explicit states over flags
 
@@ -35,7 +35,7 @@ Document the reason for every one-to-one that remains.
 
 ## Rule 6: Model missing data intentionally
 
-A field MUST be required unless its absence is a documented state. Where the reason for absence matters, model it. Missing data can mean not applicable, not yet known, unknown, not provided or known to be none.
+A field MUST be required unless its absence is a documented state. Mark such a field with `?` after its type, such as `note: String?`. The technology files map `?` to their own notation. Where the reason for absence matters, model it with a sibling field of the shared `MissingReason` enum: `NOT_APPLICABLE`, `NOT_YET_KNOWN`, `UNKNOWN`, `NOT_PROVIDED`, `KNOWN_NONE`.
 
 - MUST NOT use magic values such as `0`, `-1`, `N/A` or `9999-12-31` for missing.
 - MUST NOT use an empty string for `null`.
@@ -43,7 +43,7 @@ A field MUST be required unless its absence is a documented state. Where the rea
 
 ## Rule 7: Make schemas composable and reusable
 
-Define each shared concept once, such as `Money`, `Address` or `AuditInfo`, and reuse it by reference. MUST NOT copy a definition between schemas. Reuse a part only when the concept is the same, not because the fields match today. Keep parts small and free of domain rules.
+Define each shared concept once, such as `Money`, `Address` or `Auditable`, and reuse it by reference. MUST NOT copy a definition between schemas. Reuse a part only when the concept is the same, not because the fields match today. Keep parts small and free of domain rules.
 
 ## Rule 8: Separate schemas by purpose and bounded context
 
@@ -53,7 +53,7 @@ Example: `Customer` in sales and `Customer` in billing are different models.
 
 ## Rule 9: Use a shared vocabulary
 
-Keep one glossary. Use one name per concept and one concept per name. Name entities in the singular. MUST NOT put the storage or technology in a name, such as `TblOrder`.
+Each bounded context MUST keep one glossary. Use one name per concept and one concept per name. Name entities in the singular. MUST NOT put the storage or technology in a name, such as `TblOrder`.
 
 ## Rule 10: Identifiers are stable and meaningless
 
@@ -61,7 +61,7 @@ Identifiers MUST NOT carry meaning, change or be reused. Store a business refere
 
 ## Rule 11: Model time and history
 
-Keep real-world time apart from recording time, such as `effectiveFrom` and `recordedAt`. Where history matters, add a record. MUST NOT overwrite it. MUST NOT use far-future dates for "no end". Leave the end absent. Record who changed what and when, using a shared audit part.
+Keep real-world time apart from recording time, such as `effectiveFrom` and `recordedAt`. Where history matters, add a record. MUST NOT overwrite it. MUST NOT use far-future dates for "no end". Leave the end absent. Record who changed what and when, using the shared `Auditable` attribute set (Rule 20): `createdAt`, `createdBy`, `lastChangedAt`, `lastChangedBy`.
 
 ## Rule 12: Model reference data explicitly
 
@@ -73,11 +73,11 @@ A value defined only by its content, such as `Money`, MUST be a value object wit
 
 ## Rule 14: Normalise first
 
-Store each fact once. SHOULD denormalise only for a measured need, and then name the source of truth and the refresh rule. Calculate derived values unless a documented reason says otherwise. MUST NOT store structured data in one text field.
+Store each fact once. SHOULD denormalise only for a measured need or a query read model (API Rule 3), and then name the source of truth and the refresh rule. Calculate derived values unless a documented reason says otherwise. MUST NOT store structured data in one text field.
 
 ## Rule 15: Put business rules in the model
 
-Enforce rules in the model with required fields, types, ranges, uniqueness and referential integrity. Write each constraint in words with a valid and an invalid example. Define what happens to related records on removal: block, cascade or retain. Reject invalid data at the boundary.
+MUST enforce rules in the model with required fields, types, ranges, uniqueness and referential integrity. Write each constraint in words with a valid and an invalid example. Define what happens to related records on removal: block, cascade or retain. Reject invalid data at the boundary.
 
 ## Rule 16: One owner, one source of truth
 
@@ -85,15 +85,15 @@ Each entity MUST have one owning context, which alone creates and changes it. Ot
 
 ## Rule 17: Classify and protect sensitive data
 
-Mark each field public, internal, confidential or personal. Collect only what the business needs. Define retention and deletion. MUST NOT put sensitive data in identifiers, names or logs. Involve data protection and legal teams early for personal data.
+Mark each field with one shared `Classification` level: `PUBLIC`, `INTERNAL`, `CONFIDENTIAL` or `PERSONAL`. Collect only what the business needs. Define retention and deletion. MUST NOT put sensitive data in identifiers, names or logs. A model with personal fields SHOULD be reviewed by the data protection and legal teams before it is released.
 
 ## Rule 18: Evolve the model safely
 
-Changes SHOULD be additive, with new attributes optional. MUST NOT remove or rename an attribute without a new version. Plan and test the data migration for every change. Mark retired attributes with a reason and an ISO 8601 date.
+Follow API Rule 15, with new attributes optional. In addition, every change MUST have a planned and tested data migration. Mark retired attributes with a reason and an ISO 8601 date.
 
 ## Rule 19: Document the model
 
-Give every entity and attribute a business definition, an owner and a classification. Give examples of valid values. Keep a diagram per context, generated or checked against the model. Record the reason for any exception to these rules.
+Every entity and attribute MUST have a business definition, an owner and a classification. Give examples of valid values. Keep a diagram per context, generated or checked against the model. Record the reason for any exception to these rules.
 
 ## Rule 20: Prefer inheritance and attribute sets to entity composition
 
@@ -102,6 +102,6 @@ Share structure through inheritance and attribute sets. MUST NOT embed a whole e
 - Use an interface or parent type for shared definitions, such as `Payment` with `BankTransferPayment` and `CardPayment`.
 - Use an attribute set (mixin or trait) for fields that travel together, such as `Auditable`.
 - Each variant holds only its own attributes. Its discriminator MUST be a required enum.
-- Keep inheritance to one level where possible. A subclass MUST work wherever its parent does.
+- SHOULD keep inheritance to one level. A subclass MUST work wherever its parent does.
 - MUST NOT use inheritance for variants that differ only in value. Use an enum or reference entity (Rule 12).
 - Where the technology lacks inheritance, use the closest equivalent, such as `oneof` or `allOf`.

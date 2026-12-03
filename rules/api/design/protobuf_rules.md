@@ -1,84 +1,145 @@
 # Protobuf Rules
 
-These rules apply to every proto3 schema used for gRPC or another protobuf transport. They apply `api-design-general-principles.md` to protobuf. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined there.
+These rules apply to every proto3 schema used for gRPC or another protobuf transport. They apply `rules/api/design/general_rules.md` to protobuf. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined there. "General Rule n" refers to that file.
 
-Protobuf case: `PascalCase` messages, services, RPCs and enums. `snake_case` fields. `UPPER_SNAKE_CASE` enum values, prefixed with the enum name. Use `buf` for linting and breaking-change checks.
+Protobuf case: `PascalCase` messages, services, RPCs and enums. `snake_case` fields. `UPPER_SNAKE_CASE` enum values, prefixed with the enum name.
 
-## Rule 1: Validate UUID strings
+## Rule 1: Pass buf lint and buf breaking
 
-Identifiers MUST be `string` fields validated with `buf.validate`. The server MUST reject an invalid value with `INVALID_ARGUMENT`.
+Every module MUST pass `buf lint` and `buf breaking` in CI with this configuration. The three exceptions allow the command and query message names in Rules 3 and 4.
+
+```yaml
+version: v2
+lint:
+  use: [STANDARD]
+  except: [RPC_REQUEST_STANDARD_NAME, RPC_RESPONSE_STANDARD_NAME, RPC_REQUEST_RESPONSE_UNIQUE]
+breaking:
+  use: [FILE]
+```
+
+## Rule 2: Identifiers are validated UUID strings
+
+Identifiers MUST be `string` fields validated with `buf.validate`. An ID field MUST NOT be `optional`. The server MUST reject an invalid value with `INVALID_ARGUMENT`.
 
 ```proto
 string order_id = 1 [(buf.validate.field).string.uuid = true];
 ```
 
-## Rule 2: Separate command and query services
+## Rule 3: Commands and queries use separate services
 
-Commands and queries MUST be in separate services and MUST NOT share messages. Create commands carry the client-supplied ID.
+Commands MUST be in a service named `<Entity>CommandService` and queries in one named `<Entity>QueryService`. The two services MUST NOT share messages.
 
 ```proto
-service OrderCommands {
+service OrderCommandService {
+  // Outcome events: OrderEventService.StreamOrderEvents (Rule 6)
   rpc PlaceOrderCommand(PlaceOrderCommand) returns (CommandAccepted);
 }
-service OrderQueries {
+service OrderQueryService {
   rpc OrderByIdQuery(OrderByIdQuery) returns (OrderByIdQueryResponse);
 }
 ```
 
-## Rule 3: Commands return CommandAccepted
+## Rule 4: Commands return CommandAccepted
 
-Every command RPC MUST return `CommandAccepted` and nothing else. A command refused before acceptance returns a gRPC error.
+Every command RPC MUST return `CommandAccepted` and nothing else. A command refused before acceptance returns a gRPC error (Rule 12).
 
 ```proto
 message CommandAccepted {
   string correlation_id = 1 [(buf.validate.field).string.uuid = true];
-  string accepted_at = 2;  // ISO 8601 with offset, see Rule 7
+  string accepted_at = 2;  // ISO 8601 date-time pattern, see Rule 8
 }
 ```
 
-## Rule 4: Queries are unary
+## Rule 5: Queries are unary
 
-A query MUST be a unary RPC that returns its data. A missing entity returns `NOT_FOUND`.
+A query MUST be a unary RPC that returns its data. A missing entity MUST return `NOT_FOUND`.
 
-## Rule 5: Define outcome events
+## Rule 6: Every command has outcome events
 
-Define a success and a failure event message for every command, each with `correlation_id`. Deliver them by a server-streaming RPC or a message broker. Document which one you use.
+Each command MUST have a success event and a failure event message, each with `correlation_id`. Failure events SHOULD carry a stable `code` and a `message`. Events MUST be delivered by a server-streaming RPC that takes the entity ID (general Rule 6) or by a message broker, named in a comment on the command service (Rule 3).
 
 ```proto
 message OrderPlacedEvent {
-  string correlation_id = 1;
-  string order_id = 2;
+  string correlation_id = 1 [(buf.validate.field).string.uuid = true];
+  string order_id = 2 [(buf.validate.field).string.uuid = true];
+}
+message OrderPlacementFailedEvent {
+  string correlation_id = 1 [(buf.validate.field).string.uuid = true];
+  string order_id = 2 [(buf.validate.field).string.uuid = true];
+  string code = 3;  // stable, such as "CUSTOMER_BLOCKED"
+  string message = 4;
 }
 ```
 
-## Rule 6: Partial update commands
+## Rule 7: Partial updates use field presence
 
-Every field except the ID MUST be `optional`. Use field presence to detect what changed. MUST NOT use `0` or `""` to mean "not set". To clear a field, use an explicit command. MUST NOT use `FieldMask` on a synchronous update RPC.
+- Every scalar and message field except the ID MUST be `optional`. Detect what changed by field presence.
+- MUST NOT use `0` or `""` to mean "not set".
+- Change a `repeated` or `map` field with its own command, such as `AddOrderLineCommand`, because proto3 cannot mark them `optional`.
+- MUST NOT use `FieldMask` in commands. Use field presence.
 
 ```proto
 message UpdateOrderDetailsCommand {
-  string order_id = 1;
+  string order_id = 1 [(buf.validate.field).string.uuid = true];
   optional string title = 2;
   optional int64 expected_version = 3;
 }
 ```
 
-## Rule 7: Dates are strings
+## Rule 8: Dates and times are validated strings
 
-MUST NOT use `google.protobuf.Timestamp` or `Duration` across the API boundary. They carry no offset. Use `string` fields validated with a `buf.validate` pattern for ISO 8601 with `±hh:mm`.
+MUST NOT use `google.protobuf.Timestamp`, `google.protobuf.Duration` or `google.type.Date` across the API boundary, because they carry no offset. MUST use `string` fields with a `buf.validate` pattern from this table. Patterns are shown as written in a `.proto` string literal.
 
-## Rule 8: Enums
+| Type | Pattern |
+|------|---------|
+| Date-time | `^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?[+-][0-9]{2}:[0-9]{2}$` |
+| Date | `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` |
+| Duration | `^P([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\\.[0-9]+)?S)?)?$` |
 
-Reserve `0` as `<ENUM>_UNSPECIFIED` and reject it where a value is required. Treat existing values as stable.
+```proto
+string placed_at = 3 [(buf.validate.field).string.pattern =
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?[+-][0-9]{2}:[0-9]{2}$"];
+```
 
-## Rule 9: Pagination and money
+## Rule 9: Enums reserve 0 as UNSPECIFIED
 
-Lists that can grow MUST use `page_size` and an opaque `page_token`. Money MUST be a `Money` message with a decimal string `amount` and a `currency_code`. MUST NOT use `float`, `double` or `google.type.Money`.
+Value `0` MUST be `<ENUM>_UNSPECIFIED`. A required enum field MUST reject `0` and undefined values. MUST NOT renumber or reuse an enum value.
 
-## Rule 10: Errors
+```proto
+OrderStatus status = 4 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+```
 
-Use gRPC status codes with `google.rpc.Status` and `ErrorInfo`. Put the stable code in `ErrorInfo.reason`. Use `INVALID_ARGUMENT`, `NOT_FOUND`, `ABORTED` for conflicts and `FAILED_PRECONDITION` for a command that changes nothing.
+## Rule 10: Lists use token pagination
 
-## Rule 11: Evolve safely
+A list that can grow MUST take `page_size` and an opaque `page_token`, and return `next_page_token`. An empty `next_page_token` marks the last page. The server MUST clamp `page_size` to a maximum stated in the field's comment.
 
-Version the package, such as `example.orders.v1`. Never reuse a field number. Mark removed fields `reserved`, both number and name. Run `buf breaking` in CI. Mark retired fields `[deprecated = true]` with an ISO 8601 date in a comment.
+## Rule 11: Money is a decimal string with a currency
+
+Money MUST be a `Money` message with a validated decimal `amount` and an ISO 4217 `currency_code`. MUST NOT use `float`, `double` or `google.type.Money`.
+
+```proto
+message Money {
+  string amount = 1 [(buf.validate.field).string.pattern = "^-?[0-9]+(\\.[0-9]+)?$"];
+  string currency_code = 2 [(buf.validate.field).string.pattern = "^[A-Z]{3}$"];
+}
+```
+
+## Rule 12: Refusals use gRPC status codes, failures use events
+
+A refused request MUST return a gRPC status with `google.rpc.Status` and `ErrorInfo`, with the stable code in `ErrorInfo.reason`. A failure after a command is accepted, including a stale `expected_version`, MUST be a failure event (Rule 6), not a gRPC error.
+
+| Status | Use |
+|--------|-----|
+| `INVALID_ARGUMENT` | Input fails validation, or a command has no changed field |
+| `UNAUTHENTICATED` | Caller is not authenticated |
+| `PERMISSION_DENIED` | Caller may not perform the operation |
+| `NOT_FOUND` | Query entity does not exist |
+| `ALREADY_EXISTS` | Create command reuses an ID with different content (general Rule 2) |
+| `FAILED_PRECONDITION` | Command breaks a business rule checked before acceptance |
+
+## Rule 13: Evolve safely
+
+- The package MUST end in a version, such as `example.orders.v1`.
+- MUST NOT reuse a field number.
+- A removed field MUST be marked `reserved`, both number and name.
+- A retired field MUST be marked `[deprecated = true]`, with its ISO 8601 retirement date in a comment.
