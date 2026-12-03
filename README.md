@@ -1,36 +1,52 @@
+# Software Development Rules
+
+Shared rules and skills for Claude Code. They cover API design (OpenAPI, GraphQL, protobuf) and data modelling (TypeSpec), with skills to apply the rules, review work against them and write new rule files. This repository is a Claude Code plugin, `software-development-rules`, and also its own marketplace, `agent-shared-rules`.
+
 # Add and install
 
 In a Claude Code session:
 
 ```
-/plugin marketplace add your-org/agent_shared_rules_set           # GitHub shorthand
-/plugin marketplace add https://gitlab.example.com/group/agent_shared_rules_set.git   # any other host
-/plugin marketplace add git@gitlab.example.com:group/agent_shared_rules_set.git      # SSH
+/plugin marketplace add aldib/agent_shared_rules_set
 /plugin install software-development-rules@agent-shared-rules
 ```
 
-Each of these has a claude plugin marketplace add … and claude plugin install … equivalent you can run from a terminal. The owner/repo shorthand always means GitHub. For any other host, use the full URL.
+Both commands also exist for a terminal, as `claude plugin marketplace add …` and `claude plugin install …`.
+
+To install from another git host, use the full clone URL. The `owner/repo` shorthand always means GitHub.
+
+```
+/plugin marketplace add https://gitlab.example.com/group/agent_shared_rules_set.git
+/plugin marketplace add git@gitlab.example.com:group/agent_shared_rules_set.git
+```
 
 # Pinning a branch or tag
 
-Add `#ref`, such as `your-org/agent_shared_rules_set#rules-review` or `…#v0.1.0`. Without it, you get the default branch. Your work is still only on rules-review, so either merge it into main before pushing, or pin #rules-review.
+Add `#ref` to the source, such as `aldib/agent_shared_rules_set#v0.1.0`. Without it, you get the default branch, `main`.
 
-Private repos work with the git credentials already on your machine. Claude Code won't prompt you for a password.
+# Private repositories
 
-* HTTPS: your credential helper must already hold a token. For GitHub, run gh auth login, then gh auth setup-git.
-* SSH: the key must be loaded in ssh-agent, so there's no passphrase prompt, and the host must already be in known_hosts.
+Claude Code uses the git credentials already on your machine and never prompts for a password.
+
+- HTTPS: your credential helper must already hold a token. For GitHub, run `gh auth login`, then `gh auth setup-git`.
+- SSH: the key must be loaded in `ssh-agent`, so there is no passphrase prompt, and the host must already be in `known_hosts`.
 
 # Sharing it with a team
-In a project, run `claude plugin marketplace add <repo> --scope project` once and commit the `.claude/settings.json` it writes. That file can also turn the plugin on with 
+
+In a project, run `claude plugin marketplace add aldib/agent_shared_rules_set --scope project` once, and commit the `.claude/settings.json` it writes. That file can also turn the plugin on:
+
 ```json
-"enabledPlugins": { 
-    "software-development-rules@agent-shared-rules": true 
+{
+  "enabledPlugins": {
+    "software-development-rules@agent-shared-rules": true
+  }
 }
 ```
 
-Teammates who trust the folder get the marketplace registered for them. Each of them still has to run `claude plugin install software-development-rules@agent-shared-rules --scope project` once, because turning it on doesn't download it.
+Teammates who trust the folder get the marketplace registered for them. Each of them still has to run `claude plugin install software-development-rules@agent-shared-rules --scope project` once, because turning the plugin on does not download it.
 
 # Updates
-Automatic updates are off by default for your own marketplaces. Run `/plugin marketplace update agent-shared-rules`, or turn on automatic updates in `/plugin` under the Marketplaces tab.
 
-[plugin.json](.claude-plugin/plugin.json) currently fixes `"version": "0.1.0"`. While the version stays the same, users won't receive your later commits. Either raise the version with every release, or remove the field so installs follow the latest commit. 
+Automatic updates are off by default for your own marketplaces. Run `/plugin marketplace update agent-shared-rules`, or turn on automatic updates in `/plugin`, under the Marketplaces tab.
+
+[plugin.json](.claude-plugin/plugin.json) has no `version` field, so installs follow the latest commit. If you add a `version`, raise it with every release, because users do not receive later commits while it stays the same.

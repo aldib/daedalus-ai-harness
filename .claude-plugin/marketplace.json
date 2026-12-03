@@ -1,6 +1,6 @@
 {
   "name": "agent-shared-rules",
-  "description": "Shared design  and implementation rules for Claude.",
+  "description": "Shared design and implementation rules for Claude.",
   "owner": { "name": "Alessandro Di Bella" },
   "plugins": [
     {
