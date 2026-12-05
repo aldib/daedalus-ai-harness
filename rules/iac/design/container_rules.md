@@ -10,7 +10,7 @@ paths:
 
 # Container Image Design Rules
 
-These rules apply to every container image that a project builds, whatever the build tool, runtime or registry. Use them when you write, review or generate an image definition, such as a `Containerfile`, or the build pipeline that produces the image. They target images that follow the Open Container Initiative (OCI) image format. Examples use `Containerfile` syntax only to make the rule concrete. `rules/iac/design/docker_rules.md` applies these rules to Docker, and this file wins over it. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`, which wins in any conflict.
+These rules apply to every container image that a project builds, whatever the build tool, runtime or registry. Use them when you write, review or generate an image definition, such as a `Containerfile`, or the build pipeline that produces the image. They target images that follow the Open Container Initiative (OCI) image format. Examples use `Containerfile` syntax only to make the rule concrete. They apply `rules/iac/design/general_rules.md` to images, and that file wins in any conflict. `rules/iac/design/docker_rules.md` applies these rules to Docker, and this file wins over it. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "IaC Rule n" refers to `rules/iac/design/general_rules.md`.
 
 "Image" means the built, immutable artefact. "Container" means a running instance of an image. This is not the C4 container in `rules/architecture/design/general_rules.md`.
 
@@ -25,15 +25,14 @@ Rules marked "Service images only" do not apply to tool images. Rule 19 sets the
 
 ## Rule 1: Never put secrets in an image
 
-An image MUST NOT contain a secret, such as a password, token, private key or credential file, in any layer. A file deleted in a later layer still exists in the earlier one.
+IaC Rule 2 applies. An image MUST NOT contain a secret, such as a password, token, private key or credential file, in any layer. A file deleted in a later layer still exists in the earlier one.
 
 - Pass build-time secrets through the build tool's secret mount, which is not stored in a layer.
-- Inject runtime secrets when the container starts, as mounted files or environment variables from a secret store.
 - MUST NOT pass a secret as a build argument, because build arguments are recorded in the image history.
 
 ## Rule 2: Run as a non-root user
 
-The image MUST set a non-root user with a numeric user ID, such as `10001`. A numeric ID lets the runtime check that the user is not root without reading the image's user database.
+IaC Rule 7 applies. The image MUST set a non-root user with a numeric user ID, such as `10001`. A numeric ID lets the runtime check that the user is not root without reading the image's user database.
 
 ```dockerfile
 USER 10001:10001
@@ -43,11 +42,7 @@ MUST NOT need extra privileges or capabilities to run. Listen on a port above 10
 
 ## Rule 3: Build once, run everywhere
 
-The same image MUST run unchanged in every environment, from test to production.
-
-- Read environment-specific configuration at runtime, from environment variables or mounted files.
-- MUST NOT bake an environment name, URL or credential into the image.
-- Promote the image between environments by its digest. MUST NOT rebuild it per environment.
+IaC Rules 5 and 6 apply. The same image MUST run unchanged in every environment, from test to production, and read environment-specific configuration at runtime, from environment variables or mounted files. MUST NOT bake an environment name, URL or credential into the image.
 
 ## Rule 4: Tag immutably and deploy by digest
 
@@ -65,9 +60,10 @@ Service images only. Use the smallest base image that runs the workload, such as
 
 ## Rule 6: Pin every base image and dependency
 
+IaC Rule 3 applies.
+
 - Pin each base image by digest, and keep the readable tag next to it for humans.
 - Install dependencies from a lock file, with exact versions.
-- Let an automated tool propose digest and version updates as reviewed changes.
 
 ```dockerfile
 FROM registry.example.com/runtime/java:21@sha256:4b1e…

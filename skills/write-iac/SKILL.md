@@ -19,8 +19,9 @@ This skill applies the rules in the plugin's `rules/iac/` folder. Read the rule 
 Read these files in order. An earlier file wins over a later one.
 
 1. `${CLAUDE_PLUGIN_ROOT}/rules/general_rules.md`, for MUST, SHOULD, MAY and the design principles of Rule 5.
-2. `${CLAUDE_PLUGIN_ROOT}/rules/iac/design/container_rules.md`
-3. The file for each thing you write:
+2. `${CLAUDE_PLUGIN_ROOT}/rules/iac/design/general_rules.md`
+3. `${CLAUDE_PLUGIN_ROOT}/rules/iac/design/container_rules.md`, when you write an image or a step that builds one.
+4. The file for each thing you write:
 
 | You write | Rule file |
 |-----------|-----------|

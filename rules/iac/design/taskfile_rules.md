@@ -6,7 +6,7 @@ paths:
 
 # Taskfile Automation Rules
 
-These rules apply to every automation script written for Task (https://taskfile.dev), version 3: the root `Taskfile.yml`, the files it includes, and the scripts its tasks call. Use them when you write, review or generate tasks that build, check, test or release a project. Where a task runs the image workflow, `rules/iac/implementation/container_workflow.md` sets what each step does. The design files under `rules/iac/design/` win over this file in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Container Rule n" refers to `rules/iac/design/container_rules.md`.
+These rules apply to every automation script written for Task (https://taskfile.dev), version 3: the root `Taskfile.yml`, the files it includes, and the scripts its tasks call. Use them when you write, review or generate tasks that build, check, test or release a project. Where a task runs the image workflow, `rules/iac/implementation/container_workflow.md` sets what each step does. This file applies `rules/iac/design/general_rules.md` to Task. That file and the other design files under `rules/iac/design/` win over this file in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "IaC Rule n" refers to `rules/iac/design/general_rules.md`, and "Container Rule n" to `rules/iac/design/container_rules.md`.
 
 ## Rule 1: Make the Taskfile the single entry point
 
@@ -16,12 +16,15 @@ These rules apply to every automation script written for Task (https://taskfile.
 
 ## Rule 2: Never put secrets in a Taskfile
 
-- Read secrets from environment variables that the CI secret store or the developer's shell sets at runtime.
+IaC Rule 2 applies.
+
 - MUST NOT write a secret in a Taskfile, a `vars` default or a committed dotenv file.
 - A `dotenv` file that holds local secrets MUST be listed in `.gitignore`. Commit a `.env.example` with placeholder values.
 - Set `silent: true` on any command that would print a secret.
 
 ## Rule 3: Pin Task and every tool a task calls
+
+IaC Rule 3 applies.
 
 - Pin the Task version, 3.39 or later, in the tool version file the project uses, such as `.tool-versions` or `mise.toml`, and install that version in CI.
 - Pin every tool a task calls by version. SHOULD run tools from a pinned tool image by digest (Container Rule 19), so that every machine uses the same versions.
@@ -77,7 +80,7 @@ Refer to paths with `{{.ROOT_DIR}}` or `{{.TASKFILE_DIR}}`, not with paths relat
 - Declare each variable a task needs under `requires`, with an `enum` when only some values are valid.
 - Name variables in `UPPER_SNAKE_CASE` and write templates without spaces, such as `{{.VERSION}}`.
 - Give optional variables a default with the `default` function.
-- MUST NOT hard-code an environment name, URL or credential in a task (Container Rule 3).
+- MUST NOT hard-code an environment name, URL or credential in a task (IaC Rule 6).
 
 ```yaml
 release:
@@ -119,7 +122,7 @@ preconditions:
 
 ## Rule 14: Confirm destructive tasks
 
-A task that deletes data, overwrites a release or deploys to production MUST set `prompt`. CI MUST pass `--yes` explicitly on the command line for such a task.
+IaC Rule 11 applies. A task that deletes data, overwrites a release or deploys to production MUST set `prompt`. CI MUST pass `--yes` explicitly on the command line for such a task.
 
 ```yaml
 clean-registry:

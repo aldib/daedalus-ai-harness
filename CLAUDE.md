@@ -51,5 +51,6 @@ Each phase folder has one `general_rules.md` and one file per technology or form
 - Technology files apply a general file to one technology. The general file wins in any conflict.
 - The architecture and functional requirements files defer to `rules/api/design/general_rules.md` for commands, queries and events, and to `rules/data/design/general_rules.md` for bounded contexts and ownership.
 - `rules/data/design/general_rules.md` defers to `rules/api/design/general_rules.md` for identifiers, dates and money.
+- In `rules/iac/`, `design/general_rules.md` wins over `container_rules.md` and `taskfile_rules.md`, and `container_rules.md` wins over `docker_rules.md`. The workflow never overrides a design file.
 - All data models are written in TypeSpec (`rules/data/design/typespec_rules.md`). The generated OpenAPI, GraphQL and protobuf files must meet the matching data design technology files.
 - When you change a rule owned by a general file, check every file that refers to it (Rule 13).

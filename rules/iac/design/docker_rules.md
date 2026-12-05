@@ -9,7 +9,7 @@ paths:
 
 # Docker Image Rules
 
-These rules apply to every image built with Docker: its `Dockerfile`, `.dockerignore`, build commands and the Compose files that run it. They apply `rules/iac/design/container_rules.md` to Docker, and that file wins in any conflict. Its rules are not repeated here. "Container Rule n" refers to that file, and its service image and tool image kinds apply here too. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`.
+These rules apply to every image built with Docker: its `Dockerfile`, `.dockerignore`, build commands and the Compose files that run it. They apply `rules/iac/design/container_rules.md` to Docker. That file and `rules/iac/design/general_rules.md`, which it applies, win in any conflict. Its rules are not repeated here. "Container Rule n" refers to that file, and its service image and tool image kinds apply here too. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`.
 
 ## Rule 1: Build with BuildKit and a pinned Dockerfile syntax
 
