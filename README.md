@@ -1,6 +1,6 @@
 # Software Development Rules
 
-Shared rules and skills for Claude Code. They cover API design (OpenAPI, GraphQL, protobuf) and data modelling (TypeSpec), with skills to apply the rules, review work against them and write new rule files. This repository is a Claude Code plugin, `software-development-rules`, and also its own marketplace, `agent-shared-rules`.
+Shared rules and skills for Claude Code. They cover API design (OpenAPI, GraphQL, protobuf), data modelling (TypeSpec), architecture, functional requirements and infrastructure as code (container images, Docker, Taskfile), with skills to apply the rules, review work against them and write new rule files. This repository is a Claude Code plugin, `software-development-rules`, and also its own marketplace, `agent-shared-rules`.
 
 # Add and install
 

@@ -1,0 +1,146 @@
+---
+paths:
+  - "**/{Taskfile,taskfile}*.{yml,yaml}"
+  - "**/taskfiles/**/*.{yml,yaml}"
+---
+
+# Taskfile Automation Rules
+
+These rules apply to every automation script written for Task (https://taskfile.dev), version 3: the root `Taskfile.yml`, the files it includes, and the scripts its tasks call. Use them when you write, review or generate tasks that build, check, test or release a project. Where a task runs the image workflow, `rules/iac/implementation/container_workflow.md` sets what each step does. The design files under `rules/iac/design/` win over this file in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Container Rule n" refers to `rules/iac/design/container_rules.md`.
+
+## Rule 1: Make the Taskfile the single entry point
+
+- Every repository MUST have one `Taskfile.yml` at its root.
+- Developers and CI MUST run the same tasks. A CI job calls `task <name>` and MUST NOT repeat the task's commands.
+- Run `task --list` to show every public task.
+
+## Rule 2: Never put secrets in a Taskfile
+
+- Read secrets from environment variables that the CI secret store or the developer's shell sets at runtime.
+- MUST NOT write a secret in a Taskfile, a `vars` default or a committed dotenv file.
+- A `dotenv` file that holds local secrets MUST be listed in `.gitignore`. Commit a `.env.example` with placeholder values.
+- Set `silent: true` on any command that would print a secret.
+
+## Rule 3: Pin Task and every tool a task calls
+
+- Pin the Task version, 3.39 or later, in the tool version file the project uses, such as `.tool-versions` or `mise.toml`, and install that version in CI.
+- Pin every tool a task calls by version. SHOULD run tools from a pinned tool image by digest (Container Rule 19), so that every machine uses the same versions.
+- SHOULD NOT use experimental features, which change between releases.
+
+## Rule 4: Fail fast
+
+- Set `set: [errexit, nounset, pipefail]` at the top level, so that a failing line in a multi-line command stops the task.
+- MUST NOT use `ignore_error: true`, except in a cleanup command, with a comment that gives the reason.
+- Use `defer` for cleanup that must run even when the task fails.
+
+## Rule 5: Follow the Task style guide
+
+- Name the file `Taskfile.yml` and indent with two spaces.
+- Order the top-level keys as `version`, `includes`, settings such as `output` and `set`, `vars`, `env`, then `tasks`.
+- Add the schema comment as the first line, so that editors validate the file.
+
+```yaml
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: '3'
+```
+
+## Rule 6: Name tasks with verbs in kebab-case
+
+- Name each task with a verb in kebab-case, such as `build`, `scan-manifest` or `release`.
+- Group tasks by domain with includes (Rule 7), so that names read `image:build` and `api:lint`.
+- Every repository SHOULD offer these root tasks: `default`, `lint`, `test`, `build` and `clean`.
+- The `default` task SHOULD run `task --list`.
+
+## Rule 7: Split tasks by domain with includes
+
+Keep the root `Taskfile.yml` short. Put each domain in its own file under `taskfiles/` and include it under a namespace. Set `dir` when the tasks must run in another folder.
+
+```yaml
+includes:
+  image:
+    taskfile: taskfiles/image.yml
+    dir: order-api
+  api: taskfiles/api.yml
+```
+
+Refer to paths with `{{.ROOT_DIR}}` or `{{.TASKFILE_DIR}}`, not with paths relative to where the user runs `task`.
+
+## Rule 8: Describe public tasks and hide helpers
+
+- Every public task MUST have a `desc` of one line, which `task --list` shows.
+- Add a `summary` when the task needs inputs or has side effects.
+- Mark every helper task `internal: true`, so that it is hidden and cannot be called directly.
+- A task with neither `desc` nor `internal: true` is a defect.
+
+## Rule 9: Declare every input
+
+- Declare each variable a task needs under `requires`, with an `enum` when only some values are valid.
+- Name variables in `UPPER_SNAKE_CASE` and write templates without spaces, such as `{{.VERSION}}`.
+- Give optional variables a default with the `default` function.
+- MUST NOT hard-code an environment name, URL or credential in a task (Container Rule 3).
+
+```yaml
+release:
+  desc: Tag, sign and release the scanned image
+  requires:
+    vars:
+      - VERSION
+      - name: TARGET
+        enum: [staging, production]
+```
+
+## Rule 10: Check the preconditions
+
+Add `preconditions` with a `msg` for each tool, file or state a task needs, so that it fails at once with a clear message.
+
+```yaml
+preconditions:
+  - sh: command -v docker
+    msg: Docker is not installed. Install Docker 27 or later.
+```
+
+## Rule 11: Skip work that is already done
+
+- Give each task that produces files `sources` and `generates`, so that Task skips it when nothing changed. Use `method: checksum`.
+- Give each setup task a `status` check, so that it runs only when its result is missing.
+- List the `.task/` folder in `.gitignore`.
+
+## Rule 12: Use deps only for independent tasks
+
+- `deps` run in parallel. Use them only for tasks that do not depend on each other.
+- Call tasks in order with `cmds: [{task: lint}, {task: build}]` when order matters.
+- Set `run: once` on a task that several others depend on.
+
+## Rule 13: Keep commands short and portable
+
+- Keep each command to one line. Move logic longer than five lines into a script under `scripts/`, linted with `shellcheck`.
+- Write commands that Task's built-in shell runs on Linux, macOS and Windows. Use `platforms` for a command that only runs on one of them.
+- Pass extra arguments with `{{.CLI_ARGS}}`, such as `task test -- -run TestOrder`.
+
+## Rule 14: Confirm destructive tasks
+
+A task that deletes data, overwrites a release or deploys to production MUST set `prompt`. CI MUST pass `--yes` explicitly on the command line for such a task.
+
+```yaml
+clean-registry:
+  desc: Delete every staged image older than 30 days
+  prompt: This deletes staged images. Continue?
+```
+
+## Rule 15: Expose each workflow step as a task
+
+Expose each step of an implementation workflow as its own task, so that developers and CI run every step the same way. Add one task that runs all the steps in order.
+
+| Workflow step | Task |
+|---------------|------|
+| `rules/iac/implementation/container_workflow.md` Step 2 | `image:lint` |
+| Step 3 | `image:scan-manifest` |
+| Step 4 | `image:build` |
+| Step 5 | `image:scan` |
+| Step 6 | `image:release` |
+| Steps 2 to 6 | `image:ci` |
+
+## Rule 16: Validate the Taskfile in CI
+
+- Validate every Taskfile against `https://taskfile.dev/schema.json` in CI.
+- Run `task --dry <name>` after a change, to check the commands a task would run without running them.

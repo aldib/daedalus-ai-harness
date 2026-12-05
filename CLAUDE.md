@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This repository holds shared Markdown rule files and ships them as the Claude Code plugin `software-development-rules`. The repository is also its own marketplace, `agent-shared-rules`. Every change MUST follow the authoring rules below.
 
 - `rules/` holds the rules. Each file carries `paths:` frontmatter, so a project can also link it into `.claude/rules/`.
-- `skills/` holds the skills that load the rules: `design-api`, `implement-api`, `model-data`, `design-architecture`, `write-requirements`, `review-against-rules` and `write-rule-file`. A skill MUST read rule files through `${CLAUDE_PLUGIN_ROOT}` and MUST NOT copy their content.
+- `skills/` holds the skills that load the rules: `design-api`, `implement-api`, `model-data`, `design-architecture`, `write-requirements`, `write-iac`, `review-against-rules` and `write-rule-file`. A skill MUST read rule files through `${CLAUDE_PLUGIN_ROOT}` and MUST NOT copy their content.
 - `evals/` holds one or more eval cases per skill, plus a case that no skill should load.
 - When you add or rename a rule file, update the tables and `paths:` of every skill that loads it, and add or update an eval case.
 
@@ -35,6 +35,7 @@ The first level under `rules/` names the type of artefact the rules apply to:
 - `architecture`: Software architecture (C4, Structurizr, decision records)
 - `data`: Data models
 - `functional_requirements`: Functional requirements (BDD, Gherkin, Mermaid use case diagrams)
+- `iac`: Infrastructure as code (container images, Docker, Taskfile automation, image build workflow)
 
 The second level names the phase of the authoring process the rules apply to:
 

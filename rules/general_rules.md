@@ -7,11 +7,13 @@ paths:
   - "**/*.feature"
   - "**/*.dsl"
   - "**/adr/**/*.md"
+  - "**/{Dockerfile,Containerfile}*"
+  - "**/{Taskfile,taskfile}*.{yml,yaml}"
 ---
 
 # General Rules for Every Rule File
 
-These rules apply to every file under `rules/`, whatever the artefact: API, data model, architecture or functional requirement. This file owns the meaning of MUST, SHOULD and MAY, the exception process and the order of precedence. It wins over every other file under `rules/`.
+These rules apply to every file under `rules/`, whatever the artefact: API, data model, architecture, functional requirement or infrastructure as code. This file owns the meaning of MUST, SHOULD and MAY, the exception process and the order of precedence. It wins over every other file under `rules/`.
 
 ## Rule 1: MUST, SHOULD and MAY
 
@@ -36,3 +38,16 @@ When two files conflict, the earlier one wins:
 ## Rule 4: Fix a conflict at its source
 
 When you find two rules that disagree, change the lower-ranked file so it points to the higher-ranked one. Do not repeat the higher-ranked rule in the lower file.
+
+## Rule 5: Apply the four design principles
+
+Every artefact MUST apply these four principles. The other files set how each one applies to their artefact, such as `rules/data/design/general_rules.md` Rule 7 for reusable schemas and Rule 20 for inheritance.
+
+| Principle | Rule | Check |
+|-----------|------|-------|
+| Reusability | Define each concept once and reuse it by reference. Before you add an element, look for an existing one that does the job. | The same definition does not appear in two places. |
+| Composition | Build a larger element from small, named parts, such as shared schemas, image stages, included Taskfiles or Gherkin steps. | Each part can be used and tested without the whole. |
+| Separation of concerns | Give each element one responsibility, owned by one team or bounded context. | You can state its purpose in one sentence without "and". |
+| Abstraction | Expose what an element does, and hide how it does it. Name elements after the domain, not the technology. | A consumer can use the element without knowing its internals. |
+
+Apply them in proportion. MUST NOT add a shared part, a layer or an abstraction with only one user and no second user planned, because it adds cost without reuse.
