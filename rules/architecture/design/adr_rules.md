@@ -7,7 +7,7 @@ paths:
 
 # Architecture Decision Record Rules
 
-These rules apply to every Architecture Decision Record (ADR). They set the format that `rules/architecture/design/general_rules.md` Rule 14 requires. That file decides which decisions need an ADR, and wins in any conflict. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`.
+These rules apply to every Architecture Decision Record (ADR). They set the format that `rules/architecture/design/general_rules.md` Rule 14 requires. That file decides which decisions need an ADR, and wins in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`.
 
 ## Rule 1: Use the adr-tools layout
 

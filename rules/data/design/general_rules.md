@@ -8,7 +8,7 @@ paths:
 
 # Data Modelling Rules
 
-These rules apply to every data model, whatever the storage or notation (relational, document, JSON Schema, OpenAPI, GraphQL, protobuf). Technology files apply them to one notation and never override this file: `rules/data/design/graphql_rules.md`, `rules/data/design/openapi_rules.md`, `rules/data/design/protobuf_rules.md`. `rules/data/design/typespec_rules.md` says how to write the model in TypeSpec, the source of all three. Identifier, date and money rules live in `rules/api/design/general_rules.md` and apply here. That file wins in any conflict. MUST, SHOULD and MAY are used as defined there. "API Rule n" refers to that file.
+These rules apply to every data model, whatever the storage or notation (relational, document, JSON Schema, OpenAPI, GraphQL, protobuf). Technology files apply them to one notation and never override this file: `rules/data/design/graphql_rules.md`, `rules/data/design/openapi_rules.md`, `rules/data/design/protobuf_rules.md`. `rules/data/design/typespec_rules.md` says how to write the model in TypeSpec, the source of all three. Identifier, date and money rules live in `rules/api/design/general_rules.md` and apply here. That file wins in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "API Rule n" refers to that file.
 
 ## Rule 1: Model the real-world domain
 
@@ -24,7 +24,7 @@ Example: split `Customer` into `Party`, `ContactPoint` and `Account`.
 
 ## Rule 3: Name roles in relationships
 
-MUST name each reference by its role, not its type, such as `buyerId` and `approverId`. MUST state the cardinality and optionality of both sides. A relationship that carries its own facts MUST be an entity, such as `Ownership` with a `percentage`.
+MUST name each reference by its role, not its type, such as `buyer` and `approver`. Within a bounded context, an entity MUST reference another entity by its type, such as `buyer: Party`, so a client can choose how much of the connected data it reads. A reference to an entity of another context, and every reference inside a command, MUST be an ID named `<role>Id`, such as `buyerId`. MUST state the cardinality and optionality of both sides. A relationship that carries its own facts MUST be an entity, such as `Ownership` with a `percentage`.
 
 ## Rule 4: Prefer explicit states over flags
 

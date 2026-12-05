@@ -8,7 +8,7 @@ paths:
 
 # OpenAPI Implementation Workflow
 
-These rules set the OpenAPI steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning, pinning and privacy, and wins over this file. They apply when you build or change a REST API described in OpenAPI 3.1. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/openapi_rules.md`, `rules/data/design/typespec_rules.md` and `rules/data/design/openapi_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
+These rules set the OpenAPI steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning, pinning and privacy, and wins over this file. They apply when you build or change a REST API described in OpenAPI 3.1. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/openapi_rules.md`, `rules/data/design/typespec_rules.md` and `rules/data/design/openapi_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
 
 ```text
 openapi/generated/data-model.yaml   # Step 1, generated from TypeSpec
@@ -24,7 +24,7 @@ Generate `openapi/generated/data-model.yaml` from the TypeSpec model with the `@
 
 ## Step 2: Write the API contract and bundle it
 
-Write `paths` and the contract-only components in `openapi/api/openapi.yaml`, following `rules/api/design/openapi_rules.md`. Reference generated schemas with `$ref`, such as `$ref: "../generated/data-model.yaml#/components/schemas/Order"`. MUST NOT redefine a schema that TypeSpec generates. Bundle the two files into `dist/openapi.yaml` with Redocly CLI.
+Write `paths` and the contract-only components in `openapi/api/openapi.yaml`, following `rules/api/design/openapi_rules.md` and general Rule 3. Reference generated schemas with `$ref`, such as `$ref: "../generated/data-model.yaml#/components/schemas/Order"`. MUST NOT redefine a schema that TypeSpec generates. Add a constraint the emitter cannot express, such as the `anyOf` of `rules/api/design/openapi_rules.md` Rule 6, by wrapping the generated schema in `allOf`. Bundle the two files into `dist/openapi.yaml` with Redocly CLI.
 
 ## Step 3: Lint the contract and check for breaking changes
 
@@ -32,7 +32,7 @@ Lint `dist/openapi.yaml` with Spectral, using the `spectral:oas` and OWASP API S
 
 ## Step 4: Scan for vulnerabilities and weaknesses
 
-Scan as general Rule 4 requires. The OWASP ruleset in Step 3 covers weaknesses in the API design itself.
+Scan as general Rule 5 requires. The OWASP ruleset in Step 3 covers weaknesses in the API design itself.
 
 ## Step 5: Generate the client SDK
 
@@ -67,6 +67,10 @@ npx @redocly/cli bundle openapi/api/openapi.yaml -o dist/openapi.yaml
 ```yaml
 # .spectral.yaml
 extends: ["spectral:oas", "@stoplight/spectral-owasp-ruleset"]
+rules:
+  schema-property-description:   # rules/data/design/openapi_rules.md Rule 13
+    given: "$..properties[*]"
+    then: { field: description, function: truthy }
 ```
 
 ```bash

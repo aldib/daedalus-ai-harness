@@ -5,24 +5,21 @@ paths:
 
 # GraphQL Data Model Rules
 
-These rules apply when you express a data model as a GraphQL schema. They apply `rules/data/design/general_rules.md` to GraphQL, alongside `rules/api/design/graphql_rules.md`. Both of those files win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "Data Rule n" refers to `rules/data/design/general_rules.md`, and "API GraphQL Rule n" to `rules/api/design/graphql_rules.md`. Rule numbers match across the three data technology files. Data Rules 1, 2, 5, 9 and 16 need no GraphQL-specific form and apply as written.
+These rules apply when you express a data model as a GraphQL schema. They apply `rules/data/design/general_rules.md` to GraphQL, alongside `rules/api/design/graphql_rules.md`. Both of those files win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Data Rule n" refers to `rules/data/design/general_rules.md`, and "API GraphQL Rule n" to `rules/api/design/graphql_rules.md`. Rule numbers match across the three data technology files. Data Rules 1, 2, 5, 9 and 16 need no GraphQL-specific form and apply as written.
 
 ## Rule 1: One schema module per bounded context
 
 - Each bounded context MUST own its schema files. A type MUST NOT be defined in two contexts (Data Rule 8).
-- Refer to an entity of another context by an ID field named by role, such as `buyerId: UUID!`, never by its type.
-- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST be defined once, in the shared kernel schema, and reused (Data Rule 7).
-- Command `input` types, query output types and event types MUST be separate types, even when their fields match today.
+- Refer to an entity of another context by an ID field named `<role>Id`, such as `buyerId: Uuid!`, never by its type (Data Rule 3).
+- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST come from the TypeSpec shared kernel (Data Rule 7). MUST NOT redefine them by hand.
 
-## Rule 2: Name references by role and state cardinality
+## Rule 2: References are named by role, with cardinality
 
-Within a context, a reference field MUST be named by its role and return the referenced type (Data Rule 3). Its description MUST state the cardinality of both sides.
+Within a context, an entity reference MUST be a field of the referenced type, named by its role, such as `buyer: Party!` (Data Rule 3). A reference inside a command `input` MUST be an ID named `<role>Id`. The description MUST state the cardinality of both sides.
 
 ```graphql
-type Order {
-  "The party that buys. One Party buys zero or more Orders."
-  buyer: Party!
-}
+type Order { "The party that buys. One Party buys zero or more Orders." buyer: Party! }
+input PlaceOrderCommand { buyerId: Uuid! }
 ```
 
 ## Rule 3: A lifecycle is one enum field
@@ -55,7 +52,7 @@ A business reference MUST be its own field, typed with a custom scalar that vali
 
 ```graphql
 "Unique: one ACTIVE Subscription per customerId and planId."
-type Subscription { subscriptionId: UUID! customerId: UUID! planId: UUID! status: SubscriptionStatus! }
+type Subscription { subscriptionId: Uuid! customerId: Uuid! planId: Uuid! status: SubscriptionStatus! }
 ```
 
 ## Rule 6: Model time, history and audit
@@ -65,9 +62,9 @@ type Subscription { subscriptionId: UUID! customerId: UUID! planId: UUID! status
 - An audited type MUST implement the shared `Auditable` interface.
 
 ```graphql
-interface Auditable { createdAt: DateTime! createdBy: UUID! lastChangedAt: DateTime! lastChangedBy: UUID! }
+interface Auditable { createdAt: DateTime! createdBy: Uuid! lastChangedAt: DateTime! lastChangedBy: Uuid! }
 type OrderStatusChange {
-  toStatus: OrderStatus! reason: String! changedBy: UUID! effectiveAt: DateTime! recordedAt: DateTime!
+  toStatus: OrderStatus! reason: String! changedBy: Uuid! effectiveAt: DateTime! recordedAt: DateTime!
 }
 ```
 
@@ -123,16 +120,16 @@ A new field on an `input` type MUST be nullable or have a default value, so exis
 
 ## Rule 13: Describe every element
 
-Every type, field, argument, enum and enum value MUST have a description that gives its business definition (Data Rule 19). The owner is the context that owns the file (Rule 1). SHOULD check this with a linter rule such as `@graphql-eslint/require-description`.
+Every type, field, argument, enum and enum value MUST have a description that gives its business definition (Data Rule 19). The owner is the context that owns the file (Rule 1). The workflow's lint step checks this.
 
 ## Rule 14: Map inheritance and attribute sets to interfaces
 
 A parent type and an attribute set (Data Rule 20) MUST each be an `interface`. Each variant MUST implement its parent and expose the discriminator enum as a non-null field. MUST NOT add a field of an entity type only to borrow its fields.
 
 ```graphql
-interface Payment { paymentId: UUID! method: PaymentMethod! amount: Money! }
+interface Payment { paymentId: Uuid! method: PaymentMethod! amount: Money! }
 type CardPayment implements Payment & Auditable {
-  paymentId: UUID! method: PaymentMethod! amount: Money! cardLastFour: String!
-  createdAt: DateTime! createdBy: UUID! lastChangedAt: DateTime! lastChangedBy: UUID!
+  paymentId: Uuid! method: PaymentMethod! amount: Money! cardLastFour: String!
+  createdAt: DateTime! createdBy: Uuid! lastChangedAt: DateTime! lastChangedBy: Uuid!
 }
 ```

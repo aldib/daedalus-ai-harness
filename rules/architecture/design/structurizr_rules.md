@@ -5,7 +5,7 @@ paths:
 
 # Structurizr C4 Rules
 
-These rules apply to every C4 architecture written in the Structurizr DSL. They apply `rules/architecture/design/general_rules.md` to Structurizr. That file wins in any conflict, and its rules are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "General Rule n" refers to `rules/architecture/design/general_rules.md`.
+These rules apply to every C4 architecture written in the Structurizr DSL. They apply `rules/architecture/design/general_rules.md` to Structurizr. That file wins in any conflict, and its rules are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/architecture/design/general_rules.md`.
 
 ## Rule 1: One workspace per system
 

@@ -5,13 +5,13 @@ paths:
 
 # REST and OpenAPI Rules
 
-These rules apply to every REST API described in OpenAPI 3.1. They apply `rules/api/design/general_rules.md` to REST. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined there. "General Rule n" refers to that file.
+These rules apply to every REST API described in OpenAPI 3.1. They apply `rules/api/design/general_rules.md` to REST. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to that file.
 
 OpenAPI case: `PascalCase` schemas, `camelCase` properties and `operationId`, `kebab-case` path segments, `UPPER_SNAKE_CASE` enum values.
 
 ## Rule 1: Define shared schemas once
 
-Define `Uuid`, `Date`, `DateTime`, `Duration`, `Money`, `CommandAccepted` and `Problem` in `components` and reference them everywhere. Each string schema MUST carry a `pattern`, because OpenAPI 3.1 treats `format` as an annotation that validators may ignore. MUST NOT use bare `format: date-time`, because it allows `Z`.
+Define `Uuid`, `Date`, `DateTime`, `Duration`, `DateInterval`, `Money`, `CommandAccepted` and `Problem` in `components` and reference them everywhere. All but `Problem` are generated from the TypeSpec shared kernel (`rules/data/design/typespec_rules.md` Rule 5). Each string schema MUST carry the `pattern` from `rules/data/design/typespec_rules.md` Rule 4, because OpenAPI 3.1 treats `format` as an annotation that validators may ignore. MUST NOT use bare `format: date-time`, because it allows `Z`.
 
 ```yaml
 Uuid:
@@ -20,7 +20,7 @@ Uuid:
   pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
 DateTime:
   type: string
-  pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?[+-]\d{2}:\d{2}$'
+  pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?[+-][0-9]{2}:[0-9]{2}$'
 ```
 
 ## Rule 2: Queries use GET, commands use POST
@@ -70,11 +70,10 @@ UpdateOrderDetailsCommand:
   anyOf: [{ required: [title] }, { required: [note] }]
 ```
 
-## Rule 7: Required, nullable and unknown properties
+## Rule 7: Required, absent and unknown properties
 
 - Every always-present property MUST be listed in `required`.
-- A nullable property MUST be written `type: [string, "null"]`, or `oneOf: [{ $ref: ... }, { type: "null" }]` when it references a schema. MUST NOT use `nullable: true`, which OpenAPI 3.1 removed.
-- An array MUST NOT be nullable.
+- A property MUST NOT be nullable. Show absence by leaving the property out (general Rule 7, `rules/data/design/general_rules.md` Rule 6). MUST NOT use `nullable: true` or a `"null"` type.
 - Request schemas SHOULD NOT set `additionalProperties: false`, so new fields can be added (general Rule 13).
 
 ## Rule 8: Lists use cursor pagination

@@ -19,7 +19,7 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`. Then read
 
 | Target | Rule files under `${CLAUDE_PLUGIN_ROOT}/rules/` |
 |--------|------------------|
-| `*.tsp`, `tspconfig.yaml` | `data/design/general_rules.md`, `data/design/typespec_rules.md` |
+| `*.tsp`, `tspconfig.yaml` | `data/design/general_rules.md`, `data/design/typespec_rules.md`, `data/implementation/typespec_workflow.md` |
 | OpenAPI file, `.spectral.yaml`, `oapi-codegen.yaml` | `api/implementation/general_rules.md`, `api/implementation/openapi_workflow.md`, `api/design/openapi_rules.md`, `data/design/general_rules.md`, `data/design/openapi_rules.md` |
 | `*.graphql`, `*.gql`, `codegen.ts`, `gqlgen.yml` | `api/implementation/general_rules.md`, `api/implementation/graphql_workflow.md`, `api/design/graphql_rules.md`, `data/design/general_rules.md`, `data/design/graphql_rules.md` |
 | `*.proto`, `buf.yaml`, `buf.gen.yaml` | `api/implementation/general_rules.md`, `api/implementation/protobuf_workflow.md`, `api/design/protobuf_rules.md`, `data/design/general_rules.md`, `data/design/protobuf_rules.md` |

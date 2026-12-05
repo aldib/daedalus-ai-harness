@@ -8,7 +8,7 @@ paths:
 
 # GraphQL Implementation Workflow
 
-These rules set the GraphQL steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning and pinning, and wins over this file. They apply when you build or change a GraphQL API. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/graphql_rules.md`, `rules/data/design/typespec_rules.md` and `rules/data/design/graphql_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
+These rules set the GraphQL steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning and pinning, and wins over this file. They apply when you build or change a GraphQL API. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/graphql_rules.md`, `rules/data/design/typespec_rules.md` and `rules/data/design/graphql_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
 
 ```text
 schema/generated/data-model.graphql   # Step 1, generated from TypeSpec
@@ -23,7 +23,7 @@ Generate `schema/generated/data-model.graphql` from the TypeSpec model with the 
 
 ## Step 2: Write the API contract against the data model
 
-Write the root types `Query`, `Mutation` and `Subscription` in `schema/api/`, following `rules/api/design/graphql_rules.md`. Reference the generated types by name. MUST NOT redefine a type that TypeSpec generates. Define here only types that exist just for the contract, such as connections.
+Write the root types `Query`, `Mutation` and `Subscription` in `schema/api/`, following `rules/api/design/graphql_rules.md` and general Rule 3. Reference the generated types by name. MUST NOT redefine a type that TypeSpec generates.
 
 ## Step 3: Lint the schema and check for breaking changes
 
@@ -31,7 +31,7 @@ Lint every schema file with `@graphql-eslint` using `flat/schema-recommended`. C
 
 ## Step 4: Scan for vulnerabilities and weaknesses
 
-Scan as general Rule 4 requires.
+Scan as general Rule 5 requires.
 
 ## Step 5: Generate the client SDK
 
@@ -69,7 +69,10 @@ export default [{
   files: ["schema/**/*.graphql"],
   languageOptions: { parser: graphqlPlugin.parser },
   plugins: { "@graphql-eslint": graphqlPlugin },
-  rules: graphqlPlugin.configs["flat/schema-recommended"].rules,
+  rules: {
+    ...graphqlPlugin.configs["flat/schema-recommended"].rules,
+    "@graphql-eslint/require-description": ["error", { types: true }],
+  },
 }];
 ```
 

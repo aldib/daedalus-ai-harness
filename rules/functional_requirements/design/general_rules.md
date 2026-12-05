@@ -5,7 +5,7 @@ paths:
 
 # Functional Requirements Rules
 
-These rules apply to every functional requirement, written in Behaviour-Driven Development (BDD) style. Use them when you write, review or generate requirements, acceptance criteria or scenarios. `rules/functional_requirements/design/gherkin_rules.md` applies them to Gherkin, and this file wins over it. Requirements that describe API behaviour must also match `rules/api/design/general_rules.md`, which wins in any conflict. MUST, SHOULD and MAY are used as defined there. "API Rule n" refers to that file.
+These rules apply to every functional requirement, written in Behaviour-Driven Development (BDD) style. Use them when you write, review or generate requirements, acceptance criteria or scenarios. `rules/functional_requirements/design/gherkin_rules.md` applies them to Gherkin, and this file wins over it. Requirements that describe API behaviour must also match `rules/api/design/general_rules.md`, which wins in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "API Rule n" refers to that file.
 
 ## Rule 1: Write functional requirements as Gherkin features
 

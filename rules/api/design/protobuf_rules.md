@@ -6,18 +6,18 @@ paths:
 
 # Protobuf Rules
 
-These rules apply to every proto3 schema used for gRPC or another protobuf transport. They apply `rules/api/design/general_rules.md` to protobuf. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined there. "General Rule n" refers to that file.
+These rules apply to every proto3 schema used for gRPC or another protobuf transport. They apply `rules/api/design/general_rules.md` to protobuf. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to that file.
 
 Protobuf case: `PascalCase` messages, services, RPCs and enums. `snake_case` fields. `UPPER_SNAKE_CASE` enum values, prefixed with the enum name.
 
 ## Rule 1: Pass buf lint and buf breaking
 
-Every module MUST pass `buf lint` and `buf breaking` in CI with this configuration. The three exceptions allow the command and query message names in Rules 3 and 4.
+Every module MUST pass `buf lint` and `buf breaking` with this configuration. `COMMENTS` enforces the leading comments that `rules/data/design/protobuf_rules.md` Rule 13 requires. The three exceptions allow the command and query message names in Rules 3 and 4.
 
 ```yaml
 version: v2
 lint:
-  use: [STANDARD]
+  use: [STANDARD, COMMENTS]
   except: [RPC_REQUEST_STANDARD_NAME, RPC_RESPONSE_STANDARD_NAME, RPC_REQUEST_RESPONSE_UNIQUE]
 breaking:
   use: [FILE]
@@ -94,17 +94,11 @@ message UpdateOrderDetailsCommand {
 
 ## Rule 8: Dates and times are validated strings
 
-MUST NOT use `google.protobuf.Timestamp`, `google.protobuf.Duration` or `google.type.Date` across the API boundary, because they carry no offset. MUST use `string` fields with a `buf.validate` pattern from this table. Patterns are shown as written in a `.proto` string literal.
-
-| Type | Pattern |
-|------|---------|
-| Date-time | `^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?[+-][0-9]{2}:[0-9]{2}$` |
-| Date | `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` |
-| Duration | `^P([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\\.[0-9]+)?S)?)?$` |
+MUST NOT use `google.protobuf.Timestamp`, `google.protobuf.Duration` or `google.type.Date` across the API boundary, because they carry no offset. MUST use `string` fields with the `buf.validate` pattern from `rules/data/design/typespec_rules.md` Rule 4, which covers `Date`, `DateTime` and `Duration`. The emitter does not write these patterns, so add them by hand to each field.
 
 ```proto
 string placed_at = 3 [(buf.validate.field).string.pattern =
-  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?[+-][0-9]{2}:[0-9]{2}$"];
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?[+-][0-9]{2}:[0-9]{2}$"];
 ```
 
 ## Rule 9: Enums reserve 0 as UNSPECIFIED
@@ -125,7 +119,7 @@ Money MUST be a `Money` message with a validated decimal `amount` and an ISO 421
 
 ```proto
 message Money {
-  string amount = 1 [(buf.validate.field).string.pattern = "^-?[0-9]+(\\.[0-9]+)?$"];
+  string amount = 1 [(buf.validate.field).string.pattern = "^-?[0-9]+([.][0-9]+)?$"];
   string currency_code = 2 [(buf.validate.field).string.pattern = "^[A-Z]{3}$"];
 }
 ```

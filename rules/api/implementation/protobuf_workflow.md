@@ -8,7 +8,7 @@ paths:
 
 # Protobuf Implementation Workflow
 
-These rules set the protobuf and gRPC steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning, pinning and privacy, and wins over this file. They apply when you build or change a gRPC or other protobuf API. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/protobuf_rules.md`, `rules/data/design/typespec_rules.md` and `rules/data/design/protobuf_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
+These rules set the protobuf and gRPC steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning, pinning and privacy, and wins over this file. They apply when you build or change a gRPC or other protobuf API. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/protobuf_rules.md`, `rules/data/design/typespec_rules.md` and `rules/data/design/protobuf_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
 
 ```text
 proto/generated/   # Step 1, messages and enums generated from TypeSpec
@@ -20,11 +20,11 @@ gen/<language>/    # Steps 5 and 6, generated code
 
 ## Step 1: Generate the protobuf data model from TypeSpec
 
-Generate the messages and enums into `proto/generated/` with the `@typespec/protobuf` emitter. The output MUST meet `rules/data/design/protobuf_rules.md`. Where the emitter cannot produce a required construct, record the gap as `rules/data/design/typespec_rules.md` Rule 3 requires.
+Generate the messages and enums into `proto/generated/` with the `@typespec/protobuf` emitter. The output MUST meet `rules/data/design/protobuf_rules.md`. Where the emitter cannot produce a required construct, record the gap as `rules/data/design/typespec_rules.md` Rule 3 requires. The emitter writes one file per package, such as `proto/generated/example/sales/v1.proto`. It writes no `buf.validate` annotations, so record that gap, and let handlers check the patterns of `rules/data/design/typespec_rules.md` Rule 4 in code until it does.
 
 ## Step 2: Write the services against the data model
 
-Write the command and query services in `proto/api/`, following `rules/api/design/protobuf_rules.md`. Import the generated messages. MUST NOT redefine a message or enum that TypeSpec generates. Declare `proto/generated` and `proto/api` as two modules of one Buf workspace, so services can import the generated files.
+Write the command and query services in `proto/api/`, following `rules/api/design/protobuf_rules.md` and general Rule 3. Import the generated messages. MUST NOT redefine a message or enum that TypeSpec generates. Declare `proto/generated` and `proto/api` as two modules of one Buf workspace, so services can import the generated files.
 
 ## Step 3: Lint, format and check for breaking changes
 
@@ -32,11 +32,11 @@ Run `buf lint` with the settings from `rules/api/design/protobuf_rules.md` Rule 
 
 ## Step 4: Scan for vulnerabilities and weaknesses
 
-Scan as general Rule 4 requires.
+Scan as general Rule 5 requires.
 
 ## Step 5: Generate the client SDK
 
-Generate client code for each client language from general Rule 1 with `buf generate`, using the plugins in the table under Commands. Use `local:` plugins. MUST NOT use `remote:` plugins without approval, because they upload the `.proto` files to buf.build (general Rule 6).
+Generate client code for each client language from general Rule 1 with `buf generate`, using the plugins in the table under Commands. Use `local:` plugins. MUST NOT use `remote:` plugins without approval, because they upload the `.proto` files to buf.build (general Rule 7).
 
 ## Step 6: Generate the backend stubs
 

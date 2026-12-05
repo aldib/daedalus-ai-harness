@@ -5,22 +5,24 @@ paths:
 
 # OpenAPI Data Model Rules
 
-These rules apply when you express a data model as OpenAPI 3.1 schemas. They apply `rules/data/design/general_rules.md` to OpenAPI, alongside `rules/api/design/openapi_rules.md`. Both of those files win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "Data Rule n" refers to `rules/data/design/general_rules.md`, and "API OpenAPI Rule n" to `rules/api/design/openapi_rules.md`. Rule numbers match across the three data technology files. Data Rules 1, 2, 5, 9 and 16 need no OpenAPI-specific form and apply as written.
+These rules apply when you express a data model as OpenAPI 3.1 schemas. They apply `rules/data/design/general_rules.md` to OpenAPI, alongside `rules/api/design/openapi_rules.md`. Both of those files win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Data Rule n" refers to `rules/data/design/general_rules.md`, and "API OpenAPI Rule n" to `rules/api/design/openapi_rules.md`. Rule numbers match across the three data technology files. Data Rules 1, 2, 5, 9 and 16 need no OpenAPI-specific form and apply as written.
 
 ## Rule 1: One document per bounded context
 
 - Each bounded context MUST own its OpenAPI document. MUST NOT `$ref` a schema from another context's document (Data Rule 8).
-- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST live once in a shared kernel file and be referenced, such as `$ref: "../shared/schemas.yaml#/Money"` (Data Rule 7).
-- Command, query response and event schemas MUST be separate schemas, even when their properties match today.
+- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST come from the TypeSpec shared kernel (Data Rule 7). MUST NOT redefine them by hand.
 
-## Rule 2: References are role-named IDs with cardinality
+## Rule 2: References are named by role, with cardinality
 
-A reference MUST be a `Uuid` property named by its role, such as `buyerId` (Data Rule 3). Its `description` MUST state the cardinality of both sides.
+Within a context, an entity reference MUST be a `$ref` property named by its role, such as `buyer` (Data Rule 3). A reference to another context, and every reference in a command, MUST be a `Uuid` property named `<role>Id`. The `description` MUST state the cardinality of both sides.
 
 ```yaml
-buyerId:
-  $ref: "#/components/schemas/Uuid"
+buyer:    # entity schema
+  $ref: "#/components/schemas/Party"
   description: The party that buys. One Party buys zero or more Orders.
+buyerId:  # command schema
+  $ref: "#/components/schemas/Uuid"
+  description: The party that buys.
 ```
 
 ## Rule 3: A lifecycle is one enum property
@@ -45,7 +47,7 @@ OrderStatus:
 required: [contactPoints]
 properties:
   dateOfBirth: { $ref: "#/components/schemas/Date" }   # model: dateOfBirth?: Date
-  dateOfBirthMissingReason: { $ref: "../shared/schemas.yaml#/MissingReason" }
+  dateOfBirthMissingReason: { $ref: "#/components/schemas/MissingReason" }
   contactPoints: { type: array, items: { $ref: "#/components/schemas/ContactPoint" } }
 ```
 
@@ -108,7 +110,7 @@ A new property in a request schema MUST NOT be added to `required`, so existing 
 
 ## Rule 13: Describe every schema and property
 
-Every schema, property and enum MUST have a `description` that gives its business definition (Data Rule 19). Every property SHOULD carry `examples`. The owner is the context that owns the document (Rule 1). SHOULD check this with a linter such as Spectral.
+Every schema, property and enum MUST have a `description` that gives its business definition (Data Rule 19). Every property SHOULD carry `examples`. The owner is the context that owns the document (Rule 1). The workflow's lint step checks this.
 
 ## Rule 14: Map inheritance and attribute sets to allOf
 
@@ -125,6 +127,6 @@ Payment:
 CardPayment:
   allOf:
     - $ref: "#/components/schemas/Payment"
-    - $ref: "../shared/schemas.yaml#/Auditable"
+    - $ref: "#/components/schemas/Auditable"
     - { type: object, required: [cardLastFour], properties: { cardLastFour: { type: string } } }
 ```

@@ -5,7 +5,7 @@ paths:
 
 # Gherkin BDD Rules
 
-These rules apply to every requirement written in Gherkin, in `.feature` files. They apply `rules/functional_requirements/design/general_rules.md` to Gherkin. That file wins in any conflict, and its rules are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "General Rule n" refers to `rules/functional_requirements/design/general_rules.md`.
+These rules apply to every requirement written in Gherkin, in `.feature` files. They apply `rules/functional_requirements/design/general_rules.md` to Gherkin. That file wins in any conflict, and its rules are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/functional_requirements/design/general_rules.md`.
 
 Use Gherkin 6 or later, so that the `Rule` keyword is available.
 

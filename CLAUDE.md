@@ -7,13 +7,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This repository holds shared Markdown rule files and ships them as the Claude Code plugin `software-development-rules`. The repository is also its own marketplace, `agent-shared-rules`. Every change MUST follow the authoring rules below.
 
 - `rules/` holds the rules. Each file carries `paths:` frontmatter, so a project can also link it into `.claude/rules/`.
-- `skills/` holds the skills that load the rules: `design-api`, `model-data`, `design-architecture`, `write-requirements`, `review-against-rules` and `write-rule-file`. A skill MUST read rule files through `${CLAUDE_PLUGIN_ROOT}` and MUST NOT copy their content.
+- `skills/` holds the skills that load the rules: `design-api`, `implement-api`, `model-data`, `design-architecture`, `write-requirements`, `review-against-rules` and `write-rule-file`. A skill MUST read rule files through `${CLAUDE_PLUGIN_ROOT}` and MUST NOT copy their content.
 - `evals/` holds one or more eval cases per skill, plus a case that no skill should load.
 - When you add or rename a rule file, update the tables and `paths:` of every skill that loads it, and add or update an eval case.
 
 | Task | Command |
 |------|---------|
 | Validate the plugin | `claude plugin validate .` |
+| Check paths, rule numbers, limits and evals | `python3 scripts/check_rules.py` |
 | Run every eval | `claude plugin eval .` |
 | Run one eval once | `claude plugin eval . --case <case-name> --runs 1` |
 | Install in another project | `/plugin marketplace add <repo>`, then `/plugin install software-development-rules@agent-shared-rules` |
@@ -44,7 +45,8 @@ Each phase folder has one `general_rules.md` and one file per technology or form
 
 # Precedence Between Files
 
-- `rules/api/design/general_rules.md` is the root file. It defines MUST, SHOULD and MAY, and owns the rules on UUIDs, ISO 8601, naming suffixes, money and errors.
+- `rules/general_rules.md` is the root file. It defines MUST, SHOULD and MAY, the exception process and the order of precedence.
+- `rules/api/design/general_rules.md` owns the rules on UUIDs, ISO 8601, naming suffixes, money and errors.
 - Technology files apply a general file to one technology. The general file wins in any conflict.
 - The architecture and functional requirements files defer to `rules/api/design/general_rules.md` for commands, queries and events, and to `rules/data/design/general_rules.md` for bounded contexts and ownership.
 - `rules/data/design/general_rules.md` defers to `rules/api/design/general_rules.md` for identifiers, dates and money.

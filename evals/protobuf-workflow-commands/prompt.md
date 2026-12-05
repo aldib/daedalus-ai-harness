@@ -1,8 +1,8 @@
 ---
 schema_version: "1.1"
 name: protobuf-workflow-commands
-description: design-api follows the protobuf implementation workflow
-tags: [design-api, protobuf, workflow]
+description: implement-api follows the protobuf implementation workflow
+tags: [implement-api, protobuf, workflow]
 max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

@@ -14,16 +14,17 @@ This skill applies the rules in the plugin's `rules/data/` folder. Read the rule
 
 Read these files in order. An earlier file wins over a later one.
 
-1. `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, for identifiers, dates, money and the meaning of MUST, SHOULD and MAY.
+1. `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, for identifiers, dates and money.
 2. `${CLAUDE_PLUGIN_ROOT}/rules/data/design/general_rules.md`
 3. `${CLAUDE_PLUGIN_ROOT}/rules/data/design/typespec_rules.md`
+4. `${CLAUDE_PLUGIN_ROOT}/rules/data/implementation/typespec_workflow.md`, for the steps to check the model and the API workflows to run after it.
 
 When you check generated output, also read the design file for its format in `${CLAUDE_PLUGIN_ROOT}/rules/data/design/`: `openapi_rules.md`, `graphql_rules.md` or `protobuf_rules.md`.
 
 ## Step 2: Write the model in TypeSpec
 
-Write every data model in TypeSpec. Do not hand-write OpenAPI, JSON Schema, protobuf or GraphQL for a data model. Generate them with the emitters instead.
+Write the model in TypeSpec, as `rules/data/design/typespec_rules.md` Rules 1 and 2 require.
 
 ## Step 3: Check before you finish
 
-Check the model against each numbered rule in the files you read, and fix every breach. If you can run `tsp compile . --warn-as-error`, run it and fix every error. End your reply with the rule files you applied and any SHOULD you broke, with its reason.
+Check the model against each numbered rule in the files you read, and fix every breach. Run the Step 3 commands of the workflow where you can, and fix every error. If an API uses the model, run that API's workflow too. End your reply with the rule files you applied and any SHOULD you broke, with its reason.

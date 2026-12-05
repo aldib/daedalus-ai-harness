@@ -5,16 +5,16 @@ paths:
 
 # GraphQL Schema Rules
 
-These rules apply to every GraphQL schema. They apply `rules/api/design/general_rules.md` to GraphQL. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined there. "General Rule n" refers to that file.
+These rules apply to every GraphQL schema. They apply `rules/api/design/general_rules.md` to GraphQL. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to that file.
 
 GraphQL case: `PascalCase` for types, `camelCase` for fields and arguments, `UPPER_SNAKE_CASE` for enum values.
 
 ## Rule 1: Declare custom scalars for identifiers, times and decimals
 
-Declare `UUID`, `Date`, `DateTime`, `Duration`, `DateInterval` and `Decimal` scalars, each with a `@specifiedBy` URL or a description of its format. Use `UUID` for every identifier. MUST NOT use the built-in `ID`, because it accepts any string. The server MUST reject a value that breaks its scalar's format, such as a `DateTime` without an offset.
+Declare `Uuid`, `Date`, `DateTime`, `Duration`, `DateInterval` and `Decimal` scalars, each with a `@specifiedBy` URL or a description of its format. They are generated from the TypeSpec shared kernel (`rules/data/design/typespec_rules.md` Rule 4). Use `Uuid` for every identifier. MUST NOT use the built-in `ID`, because it accepts any string. The server MUST reject a value that breaks its scalar's format, such as a `DateTime` without an offset.
 
 ```graphql
-scalar UUID @specifiedBy(url: "https://www.rfc-editor.org/rfc/rfc9562")
+scalar Uuid @specifiedBy(url: "https://www.rfc-editor.org/rfc/rfc9562")
 "ISO 8601 date-time with a ±hh:mm offset, such as 2026-12-03T15:30:00+01:00"
 scalar DateTime
 "Decimal number serialised as a string, such as \"19.99\""
@@ -31,7 +31,7 @@ Each mutation MUST take one `command` argument and return `CommandAccepted!`. It
 
 ```graphql
 type CommandAccepted {
-  correlationId: UUID!
+  correlationId: Uuid!
   acceptedAt: DateTime!
 }
 type Mutation {
@@ -39,13 +39,13 @@ type Mutation {
 }
 ```
 
-## Rule 4: Queries fetch by UUID and return null when missing
+## Rule 4: Queries fetch by ID and return null when missing
 
-Fetch by ID with a `UUID!` argument. A missing entity MUST return `null`, not an error.
+Fetch by ID with a `Uuid!` argument. A missing entity MUST return `null`, not an error.
 
 ```graphql
 type Query {
-  orderByIdQuery(orderId: UUID!): Order
+  orderByIdQuery(orderId: Uuid!): Order
 }
 ```
 
@@ -54,11 +54,11 @@ type Query {
 Each mutation MUST have a success event type and a failure event type, joined in an outcome union. The subscription field MUST take the entity ID, so a client can subscribe before it sends the mutation (general Rule 6).
 
 ```graphql
-type OrderPlacedEvent { correlationId: UUID! orderId: UUID! }
-type OrderPlacementFailedEvent { correlationId: UUID! orderId: UUID! code: String! message: String! }
+type OrderPlacedEvent { correlationId: Uuid! orderId: Uuid! }
+type OrderPlacementFailedEvent { correlationId: Uuid! orderId: Uuid! code: String! message: String! }
 union OrderOutcomeEvent = OrderPlacedEvent | OrderPlacementFailedEvent
 type Subscription {
-  orderOutcomeEvent(orderId: UUID!): OrderOutcomeEvent!
+  orderOutcomeEvent(orderId: Uuid!): OrderOutcomeEvent!
 }
 ```
 
@@ -68,7 +68,7 @@ In an update command, every field except the ID MUST be nullable, so it can be l
 
 ```graphql
 input UpdateOrderDetailsCommand {
-  orderId: UUID!
+  orderId: Uuid!
   title: String
   expectedVersion: Int
 }
@@ -85,7 +85,7 @@ A list that can grow MUST be a connection with `first`, `after`, `edges { cursor
 ```graphql
 type Query {
   "Returns at most 100 orders per page."
-  ordersByCustomerQuery(customerId: UUID!, first: Int = 20, after: String): OrderConnection!
+  ordersByCustomerQuery(customerId: Uuid!, first: Int = 20, after: String): OrderConnection!
 }
 ```
 

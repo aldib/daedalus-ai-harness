@@ -6,7 +6,7 @@ paths:
 
 # C4 Architecture Rules
 
-These rules apply to every software architecture description written in the C4 style, whatever tool draws it. Use them when you write, review or generate architecture diagrams and their descriptions. `rules/architecture/design/structurizr_rules.md` applies them to the Structurizr DSL, and `rules/architecture/design/adr_rules.md` sets the format of decision records. This file wins over both. Where the architecture describes APIs or data, `rules/api/design/general_rules.md` and `rules/data/design/general_rules.md` also apply and win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "API Rule n" and "Data Rule n" refer to those two files.
+These rules apply to every software architecture description written in the C4 style, whatever tool draws it. Use them when you write, review or generate architecture diagrams and their descriptions. `rules/architecture/design/structurizr_rules.md` applies them to the Structurizr DSL, and `rules/architecture/design/adr_rules.md` sets the format of decision records. This file wins over both. Where the architecture describes APIs or data, `rules/api/design/general_rules.md` and `rules/data/design/general_rules.md` also apply and win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "API Rule n" and "Data Rule n" refer to those two files.
 
 ## Rule 1: Use the C4 levels for their purpose
 

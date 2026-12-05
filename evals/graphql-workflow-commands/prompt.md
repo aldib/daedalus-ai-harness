@@ -1,8 +1,8 @@
 ---
 schema_version: "1.1"
 name: graphql-workflow-commands
-description: design-api follows the GraphQL implementation workflow
-tags: [design-api, graphql, workflow]
+description: implement-api follows the GraphQL implementation workflow
+tags: [implement-api, graphql, workflow]
 max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

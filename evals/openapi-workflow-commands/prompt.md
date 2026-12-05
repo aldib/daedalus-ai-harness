@@ -1,8 +1,8 @@
 ---
 schema_version: "1.1"
 name: openapi-workflow-commands
-description: design-api follows the OpenAPI implementation workflow
-tags: [design-api, openapi, workflow]
+description: implement-api follows the OpenAPI implementation workflow
+tags: [implement-api, openapi, workflow]
 max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

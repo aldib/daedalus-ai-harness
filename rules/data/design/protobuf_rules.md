@@ -5,21 +5,21 @@ paths:
 
 # Protobuf Data Model Rules
 
-These rules apply when you express a data model as proto3 messages. They apply `rules/data/design/general_rules.md` to protobuf, alongside `rules/api/design/protobuf_rules.md`. Both of those files win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/api/design/general_rules.md`. "Data Rule n" refers to `rules/data/design/general_rules.md`, and "API Protobuf Rule n" to `rules/api/design/protobuf_rules.md`. Rule numbers match across the three data technology files. Data Rules 1, 2, 5, 9 and 16 need no protobuf-specific form and apply as written.
+These rules apply when you express a data model as proto3 messages. They apply `rules/data/design/general_rules.md` to protobuf, alongside `rules/api/design/protobuf_rules.md`. Both of those files win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Data Rule n" refers to `rules/data/design/general_rules.md`, and "API Protobuf Rule n" to `rules/api/design/protobuf_rules.md`. Rule numbers match across the three data technology files. Data Rules 1, 2, 5, 9 and 16 need no protobuf-specific form and apply as written.
 
 ## Rule 1: One package per bounded context
 
 - Each bounded context MUST own its package, such as `example.sales.v1`. MUST NOT import another context's package (Data Rule 8).
 - `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST be defined once, in a shared kernel package such as `example.shared.v1`, and imported (Data Rule 7).
-- Command, query and event messages MUST be separate messages (API Protobuf Rule 3).
 
-## Rule 2: References are role-named IDs with cardinality
+## Rule 2: References are named by role, with cardinality
 
-A reference MUST be a UUID `string` field named by its role, such as `buyer_id` (Data Rule 3). Its leading comment MUST state the cardinality of both sides.
+Within a context, an entity reference MUST be a message field named by its role, such as `buyer` (Data Rule 3). A reference to another context, and every reference in a command, MUST be a UUID `string` field named `<role>_id`. The leading comment MUST state the cardinality of both sides.
 
 ```proto
 // The party that buys. One Party buys zero or more Orders.
-string buyer_id = 2 [(buf.validate.field).string.uuid = true];
+Party buyer = 2;                                          // entity message
+string buyer_id = 2 [(buf.validate.field).string.uuid = true];  // command message
 ```
 
 ## Rule 3: A lifecycle is one enum field
@@ -120,7 +120,7 @@ Number a message's own fields from 1 to 999, in the order the attributes appear 
 
 ## Rule 13: Comment every element
 
-Every message, field, enum, enum value, service and RPC MUST have a leading comment that gives its business definition (Data Rule 19). The owner is the context that owns the package (Rule 1). Add `COMMENTS` to the `lint.use` list from API Protobuf Rule 1 to enforce this.
+Every message, field, enum, enum value, service and RPC MUST have a leading comment that gives its business definition (Data Rule 19). The owner is the context that owns the package (Rule 1). The `COMMENTS` lint rules in API Protobuf Rule 1 check this.
 
 ## Rule 14: Map inheritance to a required oneof
 

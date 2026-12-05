@@ -28,13 +28,7 @@ This skill applies the rules in the plugin's `rules/api/design/` folder. Read th
 | gRPC and protobuf | `${CLAUDE_PLUGIN_ROOT}/rules/api/design/protobuf_rules.md` |
 
 3. If the API defines entities or value objects, also follow the `model-data` skill, because every data model is written in TypeSpec.
-4. When you build an API from a TypeSpec model, generate its SDK or stubs, or set up its CI, also read `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/general_rules.md` and the workflow for its style, and follow the steps in order:
-
-| Style | Workflow file |
-|-------|---------------|
-| REST and OpenAPI | `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/openapi_workflow.md` |
-| GraphQL | `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/graphql_workflow.md` |
-| gRPC and protobuf | `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/protobuf_workflow.md` |
+4. To generate an SDK or stubs, or to set up CI for the API, also use the `implement-api` skill.
 
 ## Step 2: Apply the rules
 
