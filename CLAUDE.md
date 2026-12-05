@@ -26,7 +26,7 @@ Every rule file and skill in this repository MUST follow the authoring rules, im
 
 # Folder Structure
 
-Rule files live at `rules/<artefact>/<phase>/<topic>_rules.md`.
+Rule files live at `rules/<artefact>/<phase>/<topic>_rules.md`. A file that sets the steps of a procedure is named `<topic>_workflow.md`, such as `rules/api/implementation/graphql_workflow.md`.
 
 The first level under `rules/` names the type of artefact the rules apply to:
 
