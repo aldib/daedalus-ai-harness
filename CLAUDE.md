@@ -34,7 +34,7 @@ The first level under `rules/` names the type of artefact the rules apply to:
 - `api`: Application Programming Interfaces
 - `architecture`: Software architecture (C4, Structurizr, decision records)
 - `data`: Data models
-- `functional_requirements`: Functional requirements (BDD, Gherkin)
+- `functional_requirements`: Functional requirements (BDD, Gherkin, Mermaid use case diagrams)
 
 The second level names the phase of the authoring process the rules apply to:
 

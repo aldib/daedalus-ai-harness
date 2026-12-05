@@ -49,7 +49,7 @@ Bad:  When the customer clicks "Submit" on the checkout page
 
 ## Rule 6: Test one behaviour per scenario
 
-Each scenario MUST cover one behaviour of one rule. If it needs a second action to reach a second outcome, split it. SHOULD keep a scenario to three to seven steps.
+Each scenario MUST cover one behaviour of one rule. If it needs a second action to reach a second outcome, split it. A scenario MUST have at most seven steps, and SHOULD have at least three.
 
 ## Rule 7: Use the domain's language
 

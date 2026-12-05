@@ -11,11 +11,11 @@ Use Gherkin 6 or later, so that the `Rule` keyword is available.
 
 ## Rule 1: One feature per file
 
-Each `.feature` file MUST hold exactly one `Feature`, covering one business capability. Name the file after the feature in `kebab-case`, in a folder per bounded context (general Rule 19).
+Each `.feature` file MUST hold exactly one `Feature`, covering one business capability. Name the file after the feature in `kebab-case`, in a folder per bounded context (general Rule 19), under the source root that `rules/functional_requirements/implementation/general_workflow.md` Rule 1 sets.
 
 ```text
-features/sales/place-order.feature
-features/billing/issue-invoice.feature
+<doc_src_root_folder>/requirements/functional/sales/place-order.feature
+<doc_src_root_folder>/requirements/functional/billing/issue-invoice.feature
 ```
 
 ## Rule 2: Put the user story in the feature description
@@ -95,7 +95,7 @@ Write each step so one step definition serves many scenarios. Put changing value
 
 ## Rule 10: Tag consistently
 
-- Keep the agreed tags, each with its meaning, in `features/README.md`. MUST NOT use a tag that is not listed there.
+- Keep the agreed tags, each with its meaning, in `<doc_src_root_folder>/requirements/functional/README.md`. MUST NOT use a tag that is not listed there.
 - Write tags in `kebab-case`, such as `@smoke` or `@work-in-progress`.
 - Tag each feature with its requirement identifier, such as `@req-123` (general Rule 19).
 - Put tags for the whole feature on `Feature`, and tags for one scenario on that scenario.

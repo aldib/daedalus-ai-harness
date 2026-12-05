@@ -25,7 +25,8 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`. Then read
 | `*.proto`, `buf.yaml`, `buf.gen.yaml` | `api/implementation/general_rules.md`, `api/implementation/protobuf_workflow.md`, `api/design/protobuf_rules.md`, `data/design/general_rules.md`, `data/design/protobuf_rules.md` |
 | `*.dsl` | `architecture/design/general_rules.md`, `architecture/design/structurizr_rules.md` |
 | ADR (`decisions/*.md`, `adr/*.md`) | `architecture/design/general_rules.md`, `architecture/design/adr_rules.md` |
-| `*.feature` | `functional_requirements/design/general_rules.md`, `functional_requirements/design/gherkin_rules.md` |
+| `*.feature`, `.gplintrc` | `functional_requirements/design/general_rules.md`, `functional_requirements/design/gherkin_rules.md`, `functional_requirements/implementation/general_workflow.md` |
+| `*.mmd` use case diagram | `functional_requirements/design/general_rules.md`, `functional_requirements/design/mermaid_usecase_rules.md`, `functional_requirements/implementation/general_workflow.md` |
 
 A hand-written OpenAPI, GraphQL or protobuf data model breaks `data/design/typespec_rules.md` Rule 1. Report it once per file.
 
