@@ -1,6 +1,6 @@
 ---
 name: review-against-rules
-description: Review an API contract, data model, TypeSpec file or diff against the shared design rules, and report every rule it breaks with the rule file and rule number. Use when asked to review, audit or check a schema, spec or model for compliance.
+description: Review an API contract, data model, TypeSpec file, architecture model, ADR, Gherkin feature or diff against the shared design rules, and report every rule it breaks with the rule file and rule number. Use when asked to review, audit or check a schema, spec or model for compliance.
 argument-hint: "[path, glob or 'diff']"
 allowed-tools: Read Grep Glob
 ---
@@ -19,12 +19,15 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`. Then read
 
 | Target | Rule files under `${CLAUDE_PLUGIN_ROOT}/rules/` |
 |--------|------------------|
-| `*.tsp`, `tspconfig.yaml` | `data/design/general_rules.md`, `data/implementation/general_rules.md`, `data/implementation/typespec_rules.md` |
+| `*.tsp`, `tspconfig.yaml` | `data/design/general_rules.md`, `data/design/typespec_rules.md` |
 | OpenAPI file | `api/design/openapi_rules.md`, `data/design/general_rules.md`, `data/design/openapi_rules.md` |
 | `*.graphql`, `*.gql` | `api/design/graphql_rules.md`, `data/design/general_rules.md`, `data/design/graphql_rules.md` |
 | `*.proto` | `api/design/protobuf_rules.md`, `data/design/general_rules.md`, `data/design/protobuf_rules.md` |
+| `*.dsl` | `architecture/design/general_rules.md`, `architecture/design/structurizr_rules.md` |
+| ADR (`decisions/*.md`, `adr/*.md`) | `architecture/design/general_rules.md`, `architecture/design/adr_rules.md` |
+| `*.feature` | `functional_requirements/design/general_rules.md`, `functional_requirements/design/gherkin_rules.md` |
 
-A hand-written OpenAPI, GraphQL or protobuf data model breaks `data/implementation/general_rules.md` Rule 1. Report it once per file.
+A hand-written OpenAPI, GraphQL or protobuf data model breaks `data/design/typespec_rules.md` Rule 1. Report it once per file.
 
 ## Step 3: Check every numbered rule
 

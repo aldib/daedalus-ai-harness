@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This repository holds shared Markdown rule files and ships them as the Claude Code plugin `software-development-rules`. The repository is also its own marketplace, `agent-shared-rules`. Every change MUST follow the authoring rules below.
 
 - `rules/` holds the rules. Each file carries `paths:` frontmatter, so a project can also link it into `.claude/rules/`.
-- `skills/` holds the skills that load the rules: `design-api`, `model-data`, `review-against-rules` and `write-rule-file`. A skill MUST read rule files through `${CLAUDE_PLUGIN_ROOT}` and MUST NOT copy their content.
+- `skills/` holds the skills that load the rules: `design-api`, `model-data`, `design-architecture`, `write-requirements`, `review-against-rules` and `write-rule-file`. A skill MUST read rule files through `${CLAUDE_PLUGIN_ROOT}` and MUST NOT copy their content.
 - `evals/` holds one or more eval cases per skill, plus a case that no skill should load.
 - When you add or rename a rule file, update the tables and `paths:` of every skill that loads it, and add or update an eval case.
 
@@ -31,19 +31,22 @@ Rule files live at `rules/<artefact>/<phase>/<topic>_rules.md`.
 The first level under `rules/` names the type of artefact the rules apply to:
 
 - `api`: Application Programming Interfaces
+- `architecture`: Software architecture (C4, Structurizr, decision records)
 - `data`: Data models
+- `functional_requirements`: Functional requirements (BDD, Gherkin)
 
 The second level names the phase of the authoring process the rules apply to:
 
-- `design`: Design and modelling principles
-- `implementation`: Implementation guidelines, conventions and standards
+- `design`: Design and modelling principles, guidelines, conventions and standards
+- `implementation`: Technology stacks, commands, libraries, and implementation workflows
 
-Each phase folder has one `general_rules.md` and one file per technology, such as `openapi_rules.md` or `typespec_rules.md`. The data design technology files share their rule numbers.
+Each phase folder has one `general_rules.md` and one file per technology or format, such as `openapi_rules.md`, `typespec_rules.md` or `adr_rules.md`. The data design files for OpenAPI, GraphQL and protobuf share their rule numbers.
 
 # Precedence Between Files
 
 - `rules/api/design/general_rules.md` is the root file. It defines MUST, SHOULD and MAY, and owns the rules on UUIDs, ISO 8601, naming suffixes, money and errors.
 - Technology files apply a general file to one technology. The general file wins in any conflict.
+- The architecture and functional requirements files defer to `rules/api/design/general_rules.md` for commands, queries and events, and to `rules/data/design/general_rules.md` for bounded contexts and ownership.
 - `rules/data/design/general_rules.md` defers to `rules/api/design/general_rules.md` for identifiers, dates and money.
-- Implementation files implement the design files of the same artefact. Every design file wins over every implementation file. All data models are written in TypeSpec (`rules/data/implementation/general_rules.md`).
+- All data models are written in TypeSpec (`rules/data/design/typespec_rules.md`). The generated OpenAPI, GraphQL and protobuf files must meet the matching data design technology files.
 - When you change a rule owned by a general file, check every file that refers to it (Rule 13).

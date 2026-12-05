@@ -16,8 +16,7 @@ Read these files in order. An earlier file wins over a later one.
 
 1. `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, for identifiers, dates, money and the meaning of MUST, SHOULD and MAY.
 2. `${CLAUDE_PLUGIN_ROOT}/rules/data/design/general_rules.md`
-3. `${CLAUDE_PLUGIN_ROOT}/rules/data/implementation/general_rules.md`
-4. `${CLAUDE_PLUGIN_ROOT}/rules/data/implementation/typespec_rules.md`
+3. `${CLAUDE_PLUGIN_ROOT}/rules/data/design/typespec_rules.md`
 
 When you check generated output, also read the design file for its format in `${CLAUDE_PLUGIN_ROOT}/rules/data/design/`: `openapi_rules.md`, `graphql_rules.md` or `protobuf_rules.md`.
 

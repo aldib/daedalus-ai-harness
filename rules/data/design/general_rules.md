@@ -8,7 +8,7 @@ paths:
 
 # Data Modelling Rules
 
-These rules apply to every data model, whatever the storage or notation (relational, document, JSON Schema, OpenAPI, GraphQL, protobuf). Technology files apply them to one notation and never override this file: `rules/data/design/graphql_rules.md`, `rules/data/design/openapi_rules.md`, `rules/data/design/protobuf_rules.md`. Identifier, date and money rules live in `rules/api/design/general_rules.md` and apply here. That file wins in any conflict. MUST, SHOULD and MAY are used as defined there. "API Rule n" refers to that file.
+These rules apply to every data model, whatever the storage or notation (relational, document, JSON Schema, OpenAPI, GraphQL, protobuf). Technology files apply them to one notation and never override this file: `rules/data/design/graphql_rules.md`, `rules/data/design/openapi_rules.md`, `rules/data/design/protobuf_rules.md`. `rules/data/design/typespec_rules.md` says how to write the model in TypeSpec, the source of all three. Identifier, date and money rules live in `rules/api/design/general_rules.md` and apply here. That file wins in any conflict. MUST, SHOULD and MAY are used as defined there. "API Rule n" refers to that file.
 
 ## Rule 1: Model the real-world domain
 
