@@ -116,8 +116,8 @@ preconditions:
 
 ## Rule 13: Keep commands short and portable
 
-- Keep each command to one line. Move logic longer than five lines into a script under `scripts/`, linted with `shellcheck`.
-- Write commands that Task's built-in shell runs on Linux, macOS and Windows. Use `platforms` for a command that only runs on one of them.
+- Keep each command to one line. Move logic longer than five lines into a script under `scripts/`, written for both bash and PowerShell (Rule 17).
+- Write one-line commands that Task's built-in shell runs on Linux, macOS and Windows, so that they need no second form.
 - Pass extra arguments with `{{.CLI_ARGS}}`, such as `task test -- -run TestOrder`.
 
 ## Rule 14: Confirm destructive tasks
@@ -148,3 +148,23 @@ Expose each step of an implementation workflow as its own task, so that develope
 
 - Validate every Taskfile against `https://taskfile.dev/schema.json` in CI.
 - Run `task --dry <name>` after a change, to check the commands a task would run without running them.
+
+## Rule 17: Run scripts in bash or PowerShell, chosen by the OS
+
+Every task MUST run on Linux, macOS and Windows, choosing the shell from the OS it runs on, without asking the user.
+
+- Write every script in two forms with the same name and behaviour: `scripts/<name>.sh` for bash and `scripts/<name>.ps1` for PowerShell 7 (`pwsh`).
+- Select the form with `platforms` on each command, which Task matches against the OS it runs on: `[linux, darwin]` for bash, `[windows]` for PowerShell.
+- Where only a value differs between operating systems, select it with the `OS` template function, such as `{{if eq OS "windows"}}.exe{{end}}`.
+- Make both forms fail fast (Rule 4). Start bash scripts with `set -euo pipefail`. Start PowerShell scripts with `$ErrorActionPreference = 'Stop'` and `$PSNativeCommandUseErrorActionPreference = $true`.
+- Lint bash scripts with `shellcheck` and PowerShell scripts with PSScriptAnalyzer (`Invoke-ScriptAnalyzer`), and fail on a warning.
+
+```yaml
+build:
+  desc: Build the order-api image
+  cmds:
+    - cmd: bash scripts/build-image.sh {{.CLI_ARGS}}
+      platforms: [linux, darwin]
+    - cmd: pwsh -NoProfile -File scripts/build-image.ps1 {{.CLI_ARGS}}
+      platforms: [windows]
+```
