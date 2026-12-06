@@ -50,7 +50,19 @@ scalar Uuid extends string;
 - Within a context, an entity property MUST reference another entity by type, such as `buyer: Party`. A reference to another context, and every reference in a command, MUST be a `Uuid` named `<role>Id`, such as `buyerId` (Data Rule 3).
 - Mark the ID of each entity with `@key`, such as `@key orderId: Uuid`. Components and value objects MUST NOT have a `@key` property (Data Rule 13).
 - Declare each component as a property of its one owner, such as `lines: OrderLine[]` in `Order`.
-- `Example.Shared` MUST hold the shared scalars and `Money`, `Address`, `Auditable`, `MissingReason`, `Classification`, `DataKind` and `CommandAccepted` (Data Rule 7).
+- `Example.Shared` MUST hold the shared scalars and `Money`, `Address`, `Auditable`, `MissingReason`, `Classification`, `DataKind` and `CommandAccepted` (Data Rule 7). It MUST also declare the decorators `@entity`, `@component` and `@valueObject` (Rule 11):
+
+  ```tsp
+  import "./decorators.js";
+  namespace Example.Shared;
+  /** A type with its own lifecycle and ID. */
+  extern dec entity(target: Model);
+  /** A type whose lifecycle is bound to one owning entity. */
+  extern dec component(target: Model);
+  /** A type with no identity or lifecycle, which only carries data. */
+  extern dec valueObject(target: Model);
+  ```
+
 - A namespace that is emitted as protobuf MUST carry `@package`, such as `@package({ name: "example.sales.v1" })`.
 
 ## Rule 6: Mark optional attributes with `?`
@@ -117,14 +129,34 @@ Every constraint that a decorator can express MUST use it: `@minLength`, `@maxLe
 
 - Every namespace, model, property, enum and enum member MUST have a `/** */` doc comment that gives its business definition (Data Rule 19).
 - Every model MUST carry `@extension("x-classification", "<LEVEL>")` with a `Classification` level. A property with a different level MUST override it (Data Rule 17).
-- Every model MUST carry `@extension("x-data-kind", "<KIND>")` with a `DataKind` value (Data Rule 13). An entity also marks its ID with `@key` (Rule 5).
+- Every model MUST carry exactly one of the decorators `@entity`, `@component` or `@valueObject` (Data Rule 13). An entity also marks its ID with `@key` (Rule 5). MUST NOT write `@extension("x-data-kind", …)` by hand.
+- Properties SHOULD carry `@example` values.
 
 ```tsp
-@extension("x-classification", "INTERNAL")
-@extension("x-data-kind", "COMPONENT")
+@entity @extension("x-classification", "INTERNAL")
+model Order { @key orderId: Uuid; buyer: Party; lines: OrderLine[]; }
+
+@component @extension("x-classification", "INTERNAL")
 model OrderLine { orderLineId: Uuid; quantity: int32; unitPrice: Money; }
+
+@valueObject @extension("x-classification", "PUBLIC")
+model Money { amount: Decimal; currencyCode: string; }
 ```
-- Properties SHOULD carry `@example` values.
+
+The shared kernel declares the three decorators with `extern dec` and implements them in `shared/decorators.js`. Each implementation MUST set the `x-data-kind` extension to its `DataKind` value, so that the OpenAPI output carries it (`rules/data/design/openapi_rules.md` Rule 11).
+
+```js
+import { setExtension } from "@typespec/openapi";
+const mark = (kind) => (context, target) =>
+  setExtension(context.program, target, "x-data-kind", kind);
+export const $decorators = {
+  "Example.Shared": {
+    entity: mark("ENTITY"),
+    component: mark("COMPONENT"),
+    valueObject: mark("VALUE_OBJECT"),
+  },
+};
+```
 
 ## Rule 12: Write protobuf names and numbers in the model
 
