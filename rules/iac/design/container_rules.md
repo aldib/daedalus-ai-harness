@@ -53,23 +53,25 @@ IaC Rules 5 and 6 apply. The same image MUST run unchanged in every environment,
 
 ## Rule 5: Start from the latest Ubuntu LTS release
 
-Every image MUST start from the latest Ubuntu LTS release, such as `ubuntu:26.04`, pinned by digest (Rule 6). One distribution everywhere gives one patch stream and one source of vulnerability data.
+Every image MUST start from the latest Ubuntu LTS release, named by its version tag, such as `ubuntu:26.04` (Rule 6). One distribution everywhere gives one patch stream and one source of vulnerability data.
 
 - SHOULD move every image to a new Ubuntu LTS release within 6 months of its release.
 - A service image MUST be reduced with Ubuntu Chisel to the package slices the service needs (`rules/iac/implementation/container_workflow.md` Step 5). Its runtime image then has no shell, package manager or debugging tools, because every extra package adds attack surface and vulnerabilities to patch.
 - A tool image keeps the full Ubuntu LTS image (Rule 19).
-- A build stage MAY start from another pinned image, such as a language toolchain image, because only the built artefact leaves it (Rule 7).
+- A build stage MAY start from another image, such as a language toolchain image, because only the built artefact leaves it (Rule 7).
 - Debug a running service container with the runtime's ephemeral debug container feature, not with tools baked into the image.
 
-## Rule 6: Pin every base image and dependency
+## Rule 6: Pin service image dependencies by major and minor version
 
 IaC Rule 3 applies.
 
-- Pin each base image by digest, and keep the readable tag next to it for humans.
-- Install dependencies from a lock file, with exact versions.
+- In a service image, name every base image, package and tool by its major and minor version, in every stage, such as `golang:1.23` or `curl=8.5.*`. MUST NOT add a patch version or a digest.
+- A package without semantic versions, such as `ca-certificates`, MAY follow its latest release.
+- Base images and tool images MAY use the latest release of each dependency.
+- Install application dependencies from the application's lock file.
 
 ```dockerfile
-FROM registry.example.com/runtime/java:21@sha256:4b1e…
+FROM golang:1.23 AS build
 ```
 
 ## Rule 7: Separate the build stage from the runtime stage
@@ -77,11 +79,11 @@ FROM registry.example.com/runtime/java:21@sha256:4b1e…
 Service images only. The image definition MUST use separate stages for building and running. Copy only the built artefact into the runtime stage. Compilers, build tools, source code and test files MUST NOT reach the runtime image.
 
 ```dockerfile
-FROM build-base@sha256:… AS build
+FROM build-base:1.4 AS build
 COPY . /src
 RUN make -C /src release
 
-FROM runtime-base@sha256:…
+FROM runtime-base:2.1
 COPY --from=build /src/out/order-api /app/order-api
 ```
 
@@ -142,7 +144,7 @@ Rebuild and redeploy every image in use at least once a month, and within days o
 
 - Add an ignore file that excludes everything the build does not need, such as `.git`, local secrets, test output and dependency caches.
 - Copy only the files each step needs. MUST NOT copy the whole context into the runtime stage.
-- SHOULD produce the same image from the same source, so that a rebuild can be checked against the original.
+- SHOULD produce the same image from the same source and the same resolved dependency versions, so that a rebuild can be checked against the original.
 
 ## Rule 17: Order layers for caching
 
@@ -165,7 +167,7 @@ SHOULD publish a multi-platform image index when the image runs on more than one
 A tool image MAY contain a shell, a package manager, compilers and other tools that a user or pipeline invokes as needed.
 
 - Group the tools for one job, such as the CI build for one language. SHOULD NOT build one image with every tool, because each tool adds vulnerabilities and pull time.
-- Install every tool at build time, with a pinned version (Rule 6). SHOULD NOT include a privilege escalation tool, such as `sudo`, to install tools later.
+- Install every tool at build time. Tools MAY follow their latest release (Rule 6). SHOULD NOT include a privilege escalation tool, such as `sudo`, to install tools later.
 - Set a default command, such as a shell, and let the caller replace it with any tool and its arguments.
 - Write work to a mounted workspace, such as `/workspace`. MUST NOT rely on files left by an earlier container.
 - MUST NOT run a production service from a tool image. A tool image MAY serve as the build stage of a service image (Rule 7).

@@ -35,17 +35,17 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci --omit=dev
 docker buildx build --secret id=npmrc,src=$HOME/.npmrc .
 ```
 
-## Rule 3: Pin base images by tag and digest
+## Rule 3: Name base images by major and minor tag
 
-Container Rules 5 and 6 apply. Write each `FROM` with both a tag and a digest. Name each stage with `AS`.
+Container Rules 5 and 6 apply. In a service image, write each `FROM` with a major and minor tag and no digest. A tool image MAY use the latest tag. Name each stage with `AS`.
 
 ```dockerfile
-FROM ubuntu:26.04@sha256:4b1e… AS full
+FROM ubuntu:26.04 AS full
 ```
 
 - Start the `full` stage of every image from the latest Ubuntu LTS release (Container Rule 5).
 - Start the `runtime` stage of a service image from `scratch`, with the root filesystem cut by Chisel (`rules/iac/implementation/container_workflow.md` Step 5).
-- Let Dependabot or Renovate propose digest updates as pull requests (Container Rule 15).
+- Let Dependabot or Renovate propose new major and minor tags as pull requests (IaC Rule 3).
 
 ## Rule 4: Use named multi-stage builds
 
@@ -57,14 +57,14 @@ Container Rule 7 applies to service images.
 - A tool image MAY be the `build` stage of a service image (Container Rule 19).
 
 ```dockerfile
-FROM golang:1.23@sha256:… AS build
+FROM golang:1.23 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -o /out/order-api ./cmd/order-api
 
-FROM ubuntu:26.04@sha256:… AS full
+FROM ubuntu:26.04 AS full
 COPY --from=build /out/order-api /app/order-api
 USER 10001:10001
 ENTRYPOINT ["/app/order-api"]
@@ -87,11 +87,11 @@ Use `COPY` to add files. Use `ADD` only to extract a local archive, or to fetch 
 Container Rule 17 applies. Update, install and clean in the same `RUN` step, or use a cache mount, which never enters a layer.
 
 - Install with `--no-install-recommends` for `apt-get`, or `--no-cache` for `apk`.
-- Pin package versions, such as `curl=8.5.0-2` (Container Rule 6).
+- In a service image, pin each package to its major and minor version with a wildcard, such as `curl=8.5.*` (Container Rule 6).
 
 ```dockerfile
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates=20230311 \
+ && apt-get install -y --no-install-recommends curl=8.5.* ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 ```
 
@@ -122,7 +122,7 @@ Container Rule 19 applies.
 
 - Set `CMD` to a shell and leave `ENTRYPOINT` empty, or set it only to `tini --`, so that `docker run <image> <tool> <args>` runs any tool.
 - Set `WORKDIR /workspace` and mount the work there with `-v "$PWD":/workspace`.
-- A dev container definition, such as `devcontainer.json`, SHOULD reference the published tool image by digest, not rebuild it.
+- A dev container definition, such as `devcontainer.json`, SHOULD reference the published tool image by its tag, not rebuild it.
 
 ```sh
 docker run --rm -v "$PWD":/workspace ci-go:1.23.4 go test ./...
@@ -159,7 +159,7 @@ Build, scan, tag and sign every image through the steps of `rules/iac/implementa
 
 ## Rule 15: Make builds reproducible
 
-Container Rule 16 applies. Set `SOURCE_DATE_EPOCH` to the commit time and add `rewrite-timestamp=true` to the output, so that the same source gives the same digest.
+Container Rule 16 applies. Set `SOURCE_DATE_EPOCH` to the commit time and add `rewrite-timestamp=true` to the output, so that two builds that resolve the same dependency versions give the same digest.
 
 ```sh
 SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) docker buildx build \

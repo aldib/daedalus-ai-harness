@@ -26,8 +26,8 @@ IaC Rule 2 applies.
 
 IaC Rule 3 applies.
 
-- Pin the Task version, 3.39 or later, in the tool version file the project uses, such as `.tool-versions` or `mise.toml`, and install that version in CI.
-- Pin every tool a task calls by version. SHOULD run tools from a pinned tool image by digest (Container Rule 19), so that every machine uses the same versions.
+- Pin the major and minor version of Task, 3.39 or later, in the tool version file the project uses, such as `.tool-versions` or `mise.toml`, and install that version in CI.
+- SHOULD run the tools a task calls from the project's tool image (Container Rule 19), so that every machine uses the same versions. A tool image MAY follow the latest release of each tool.
 - SHOULD NOT use experimental features, which change between releases.
 
 ## Rule 4: Fail fast

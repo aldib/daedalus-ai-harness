@@ -26,12 +26,15 @@ These rules apply to every file that defines how software is built, packaged, ru
 - Scan every change for secrets in CI (`rules/iac/implementation/container_workflow.md` Step 3 shows how).
 - Revoke and replace a secret that reached version control. Deleting it from the file is not enough, because it stays in the history.
 
-## Rule 3: Pin every version
+## Rule 3: Pin major and minor versions in service images
 
-- Pin every tool, base image, module and dependency to an exact version, or to a digest where the registry supports one.
-- MUST NOT use a floating reference, such as `latest`, a version range or a branch name.
-- Let an automated tool, such as Renovate or Dependabot, propose updates as reviewed changes.
-- Apply an update that fixes a critical vulnerability within 7 days of its release.
+- In a final service image, pin every base image, package, tool and module to its major and minor version, such as `ubuntu:26.04`, `golang:1.23` or `curl=8.5.*`. Each rebuild then picks up the latest patch release, which carries the security fixes.
+- MUST NOT pin a patch version or a digest in a service image. MUST NOT use `latest`, a major version alone, a range or a branch name either.
+- Base images and tool images are exempt. They MAY use the latest release of each dependency.
+- An application's own lock file, such as `go.sum` or `package-lock.json`, is out of scope. It follows the language's conventions.
+- Let an automated tool, such as Renovate or Dependabot, propose new major and minor versions as reviewed changes.
+- Rebuild every affected image within 7 days of the release of a fix for a critical vulnerability.
+- This rule covers what goes into an artefact. Deploy the artefact itself by digest (IaC Rule 5).
 
 ## Rule 4: Make every operation idempotent
 
@@ -57,7 +60,7 @@ Running the same definition or task twice MUST give the same result as running i
 
 ## Rule 8: Build from small, versioned modules
 
-Apply the principles of `rules/general_rules.md` Rule 5. Split shared definitions into modules, such as image stages, included Taskfiles or reusable CI jobs. Version each module shared across repositories and pin it (IaC Rule 3).
+Apply the principles of `rules/general_rules.md` Rule 5. Split shared definitions into modules, such as image stages, included Taskfiles or reusable CI jobs. Version each module shared across repositories, and pin its major and minor version (IaC Rule 3).
 
 ## Rule 9: Name and label every resource
 

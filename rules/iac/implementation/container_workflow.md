@@ -28,11 +28,11 @@ dist/order-api.build.json   # Step 4 or 5, build metadata with the image digest
 
 ## Step 1: Create the manifest
 
-Write the manifest and the context ignore file following `rules/iac/design/container_rules.md` and the technology design file, such as `rules/iac/design/docker_rules.md`. State the image kind in its description annotation (Container Rule 13). Pin every base image by digest and every package by version (Container Rule 6).
+Write the manifest and the context ignore file following `rules/iac/design/container_rules.md` and the technology design file, such as `rules/iac/design/docker_rules.md`. State the image kind in its description annotation (Container Rule 13). In a service image, pin every base image, package and tool to its major and minor version (Container Rule 6).
 
 ## Step 2: Lint the manifest
 
-Lint the manifest with a manifest linter and the build tool's own checks. The step MUST fail on any error or warning. Suppress a finding only with an inline comment that gives the reason, approved as `rules/general_rules.md` Rule 1 requires for a SHOULD.
+Lint the manifest with a manifest linter and the build tool's own checks. The step MUST fail on any error or warning. Suppress a finding only with an inline comment that gives the reason, approved as `rules/general_rules.md` Rule 1 requires for a SHOULD. A tool image MAY turn off the version pinning checks, such as `hadolint` DL3007 and DL3008, citing IaC Rule 3.
 
 ## Step 3: Scan the manifest and build context
 
@@ -122,9 +122,9 @@ DIGEST=$(jq -r '."containerimage.digest"' dist/order-api.build.json)   # tool im
 ## Step 5: Reduce with Chisel, stage and check
 
 ```dockerfile
-FROM --platform=$BUILDPLATFORM golang:1.23@sha256:… AS chisel
+FROM --platform=$BUILDPLATFORM golang:1.23 AS chisel
 ARG TARGETARCH
-RUN go install github.com/canonical/chisel/cmd/chisel@v1.2.0 && mkdir /rootfs \
+RUN go install github.com/canonical/chisel/cmd/chisel@v1.2 && mkdir /rootfs \
  && chisel cut --release ubuntu-26.04 --arch $TARGETARCH --root /rootfs \
       base-files_base ca-certificates_data   # directory layout; TLS roots
 
