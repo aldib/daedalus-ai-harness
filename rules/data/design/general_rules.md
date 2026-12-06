@@ -22,9 +22,19 @@ An entity MUST describe one thing and have one reason to change. If you need "an
 
 Example: split `Customer` into `Party`, `ContactPoint` and `Account`.
 
-## Rule 3: Name roles in relationships
+## Rule 3: Model a connected graph, with references named by role
 
-MUST name each reference by its role, not its type, such as `buyer` and `approver`. Within a bounded context, an entity MUST reference another entity by its type, such as `buyer: Party`, so a client can choose how much of the connected data it reads. A reference to an entity of another context, and every reference inside a command, MUST be an ID named `<role>Id`, such as `buyerId`. MUST state the cardinality and optionality of both sides. A relationship that carries its own facts MUST be an entity, such as `Ownership` with a `percentage`.
+A data model MUST be a highly connected graph that a client can navigate from any entity to the entities related to it.
+
+- Every entity MUST be reachable from another entity of its context, or from a query, by following references. MUST NOT leave an entity with no relationship.
+- Name each reference by its role, not its type, such as `buyer` and `approver`.
+- Within a bounded context, reference another entity by its type, such as `buyer: Party`, so that a client chooses how far it navigates.
+- SHOULD declare the inverse of a reference when clients navigate both ways, such as `Party.orders` for `Order.buyer`.
+- A reference to an entity of another context, and every reference inside a command, MUST be an ID named `<role>Id`, such as `buyerId`.
+- State the cardinality and optionality of both sides.
+- A relationship that carries its own facts MUST be an entity, such as `Ownership` with a `percentage`.
+
+Notations that cannot navigate a graph map it as Rule 21 sets out.
 
 ## Rule 4: Prefer explicit states over flags
 
@@ -75,9 +85,19 @@ Keep real-world time apart from recording time, such as `effectiveFrom` and `rec
 
 Use an enum for a small set that changes only with the code. Use a reference entity for a set the business maintains. Retire a code with a status and end date. MUST NOT delete it or reuse it with a new meaning.
 
-## Rule 13: Use value objects and units
+## Rule 13: Classify every type as entity, component or value object
 
-A value defined only by its content, such as `Money`, MUST be a value object with no identity. MUST NOT store a number without its unit or currency. Document precision and rounding for each numeric field.
+Every type in the model MUST be exactly one of these three kinds. Mark each type with its kind, as a value of the shared `DataKind` enum: `ENTITY`, `COMPONENT` or `VALUE_OBJECT`. Each modelling language MUST carry the mark in its own annotation, as its technology file sets out, so that people and tools can tell the kinds apart.
+
+| Kind | Lifecycle | Identity | Example |
+|------|-----------|----------|---------|
+| Entity | Its own: created, changed and removed on its own | An ID (API Rule 1), named `<entity>Id`, such as `orderId` | `Order`, `Party` |
+| Component | Bound to one owning entity: created and removed only with it | None outside its owner. MAY have an ID when commands must address it, such as `orderLineId` | `OrderLine` in `Order` |
+| Value object | None: it only carries data, in transit or as an attribute value | None | `Money`, `Address`, a command, query or event |
+
+- A component MUST belong to exactly one owner. MUST NOT reference a component from outside its owner, or share it between owners.
+- A value object MUST be immutable. Replace it as a whole. MUST NOT give it an ID.
+- MUST NOT store a number without its unit or currency. Document precision and rounding for each numeric field.
 
 ## Rule 14: Normalise first
 
@@ -113,3 +133,12 @@ Share structure through inheritance and attribute sets. MUST NOT embed a whole e
 - SHOULD keep inheritance to one level. A subclass MUST work wherever its parent does.
 - MUST NOT use inheritance for variants that differ only in value. Use an enum or reference entity (Rule 12).
 - Where the technology lacks inheritance, use the closest equivalent, such as `oneof` or `allOf`.
+
+## Rule 21: Map the graph to notations that cannot navigate it
+
+GraphQL navigates a graph, so its schema keeps entity references by type. OpenAPI and protobuf cannot, so their schemas map the graph this way:
+
+- Embed each component and value object in its owner, such as `lines: OrderLine[]` in `Order`.
+- Replace each reference to an entity with its ID, named `<role>Id`, such as `buyerId`. The client reads the entity with that entity's query by ID (API Rule 5).
+- Replace each to-many entity reference with a list query filtered by the owner's ID, such as `GET /v1/orders?buyerId=…`. MUST NOT carry an array of IDs, because it has no bound.
+- MUST NOT embed an entity in another entity (Rule 20).

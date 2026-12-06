@@ -35,6 +35,9 @@ A command refused before acceptance returns an error (Rule 14) and no correlatio
 
 A query MUST return its result in the same exchange. MUST NOT return a pending state from a query.
 
+- Every entity MUST have a query that reads it by ID, such as `OrderByIdQuery`, so that a client can follow an ID reference (`rules/data/design/general_rules.md` Rule 21).
+- Where an API carries no to-many reference, such as `Party.orders` in OpenAPI or protobuf, it MUST offer a list query filtered by the owner's ID, such as `OrdersByBuyerQuery`.
+
 ## Rule 6: Every command publishes its outcome
 
 Each command MUST publish a success event or a failure event. Events MUST carry the correlation ID and SHOULD carry the entity ID. Failure events SHOULD carry a stable `code` and a human-readable `message`.
@@ -48,6 +51,7 @@ A caller MUST be able to change part of an entity without sending all of it. The
 - A command with no changed field MUST be refused before acceptance.
 - Clearing a field MUST use a dedicated command, such as `ClearOrderNoteCommand`. MUST NOT use `null` to clear, because many stacks cannot tell `null` from absent.
 - SHOULD split fields that change for different business reasons into separate commands, such as `ChangeOrderDeliveryDateCommand` and `ReassignOrderCommand`.
+- A command that changes a component carries the owning entity's ID and, where needed, the component's ID, such as `orderId` and `orderLineId` in `ChangeOrderLineQuantityCommand`. MUST NOT change a component without its owner (`rules/data/design/general_rules.md` Rule 13).
 - Each command is accepted separately with its own correlation ID, and succeeds or fails as a whole.
 - Commands SHOULD be safe to retry and independent of each other.
 - Where two callers can change the same entity, the command SHOULD accept an optional `expectedVersion`. A stale update fails through a failure event.

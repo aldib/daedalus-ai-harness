@@ -20,7 +20,7 @@ OpenAPI, JSON Schema, protobuf and GraphQL files MUST be generated from TypeSpec
 
 ## Rule 3: Generated output meets the design rules
 
-Each generated file MUST comply with its design file: OpenAPI with `rules/data/design/openapi_rules.md`, protobuf with `rules/data/design/protobuf_rules.md` and GraphQL with `rules/data/design/graphql_rules.md`. Where an emitter cannot produce a required construct, list the gap and the design rule it misses in the model's `README.md`.
+Each generated file MUST comply with its design file: OpenAPI with `rules/data/design/openapi_rules.md`, protobuf with `rules/data/design/protobuf_rules.md` and GraphQL with `rules/data/design/graphql_rules.md`. Where an emitter cannot produce a required construct, list the gap and the design rule it misses in the model's `README.md`. The OpenAPI and protobuf emitters embed every referenced model, so Step 1 of those workflows MUST replace each entity reference with its ID (Data Rule 21).
 
 ## Rule 4: Use the shared scalars, not the built-in date and number types
 
@@ -48,7 +48,9 @@ scalar Uuid extends string;
 - Each bounded context MUST have its own namespace and folder, such as `Example.Sales` in `sales/` (Data Rule 8).
 - A context MUST reference only its own types and those of the shared kernel namespace `Example.Shared`.
 - Within a context, an entity property MUST reference another entity by type, such as `buyer: Party`. A reference to another context, and every reference in a command, MUST be a `Uuid` named `<role>Id`, such as `buyerId` (Data Rule 3).
-- `Example.Shared` MUST hold the shared scalars and `Money`, `Address`, `Auditable`, `MissingReason`, `Classification` and `CommandAccepted` (Data Rule 7).
+- Mark the ID of each entity with `@key`, such as `@key orderId: Uuid`. Components and value objects MUST NOT have a `@key` property (Data Rule 13).
+- Declare each component as a property of its one owner, such as `lines: OrderLine[]` in `Order`.
+- `Example.Shared` MUST hold the shared scalars and `Money`, `Address`, `Auditable`, `MissingReason`, `Classification`, `DataKind` and `CommandAccepted` (Data Rule 7).
 - A namespace that is emitted as protobuf MUST carry `@package`, such as `@package({ name: "example.sales.v1" })`.
 
 ## Rule 6: Mark optional attributes with `?`
@@ -111,10 +113,17 @@ model CardPayment extends Payment {
 
 Every constraint that a decorator can express MUST use it: `@minLength`, `@maxLength`, `@minValue`, `@maxValue`, `@pattern`, `@minItems` or `@maxItems` (Data Rule 15). State any other constraint, and a reference's removal behaviour, in the doc comment with a valid and an invalid example. Express decimal precision with a scalar that extends `Decimal` with its own `@pattern` (Data Rule 13).
 
-## Rule 11: Document and classify every element
+## Rule 11: Document, classify and mark the kind of every element
 
 - Every namespace, model, property, enum and enum member MUST have a `/** */` doc comment that gives its business definition (Data Rule 19).
 - Every model MUST carry `@extension("x-classification", "<LEVEL>")` with a `Classification` level. A property with a different level MUST override it (Data Rule 17).
+- Every model MUST carry `@extension("x-data-kind", "<KIND>")` with a `DataKind` value (Data Rule 13). An entity also marks its ID with `@key` (Rule 5).
+
+```tsp
+@extension("x-classification", "INTERNAL")
+@extension("x-data-kind", "COMPONENT")
+model OrderLine { orderLineId: Uuid; quantity: int32; unitPrice: Money; }
+```
 - Properties SHOULD carry `@example` values.
 
 ## Rule 12: Write protobuf names and numbers in the model

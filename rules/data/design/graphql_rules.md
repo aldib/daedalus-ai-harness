@@ -15,7 +15,7 @@ These rules apply when you express a data model as a GraphQL schema. They apply 
 
 ## Rule 2: References are named by role, with cardinality
 
-Within a context, an entity reference MUST be a field of the referenced type, named by its role, such as `buyer: Party!` (Data Rule 3). A reference inside a command `input` MUST be an ID named `<role>Id`. The description MUST state the cardinality of both sides.
+GraphQL navigates a graph, so it keeps the graph of Data Rule 3. Within a context, an entity reference MUST be a field of the referenced type, named by its role, such as `buyer: Party!`. A component is a field of its type too, such as `lines: [OrderLine!]!`. A to-many inverse reference, such as `Party.orders`, MUST be a connection (API GraphQL Rule 8). A reference inside a command `input` MUST be an ID named `<role>Id`. The description MUST state the cardinality of both sides.
 
 ```graphql
 type Order { "The party that buys. One Party buys zero or more Orders." buyer: Party! }
@@ -102,14 +102,15 @@ GraphQL has no constraint keywords. The server MUST enforce every constraint, an
 quantity: Int!
 ```
 
-## Rule 11: Classify with a directive
+## Rule 11: Classify and mark the kind with directives
 
-Every type MUST carry `@classification` (Data Rule 17). A field with a different level MUST override it.
+Every type MUST carry `@classification` (Data Rule 17). A field with a different level MUST override it. Every object, interface and input type MUST carry `@dataKind` with a `DataKind` value (Data Rule 13).
 
 ```graphql
 directive @classification(level: Classification!)
   on OBJECT | INPUT_OBJECT | FIELD_DEFINITION | INPUT_FIELD_DEFINITION
-type Party @classification(level: INTERNAL) {
+directive @dataKind(kind: DataKind!) on OBJECT | INTERFACE | INPUT_OBJECT
+type Party @classification(level: INTERNAL) @dataKind(kind: ENTITY) {
   dateOfBirth: Date @classification(level: PERSONAL)
 }
 ```

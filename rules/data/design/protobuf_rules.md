@@ -12,14 +12,18 @@ These rules apply when you express a data model as proto3 messages. They apply `
 - Each bounded context MUST own its package, such as `example.sales.v1`. MUST NOT import another context's package (Data Rule 8).
 - `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST be defined once, in a shared kernel package such as `example.shared.v1`, and imported (Data Rule 7).
 
-## Rule 2: References are named by role, with cardinality
+## Rule 2: Entities are referenced by ID, components are embedded
 
-Within a context, an entity reference MUST be a message field named by its role, such as `buyer` (Data Rule 3). A reference to another context, and every reference in a command, MUST be a UUID `string` field named `<role>_id`. The leading comment MUST state the cardinality of both sides.
+Protobuf cannot navigate a graph, so map it as Data Rule 21 sets out.
+
+- A reference to an entity, in any context or message, MUST be a UUID `string` field named `<role>_id`. Its leading comment MUST name the entity, the RPC that reads it and the cardinality of both sides.
+- A component or value object MUST be embedded as a message field, such as `lines`.
+- MUST NOT carry a to-many entity reference, such as `Party.orders`. Offer a list RPC filtered by the owner's ID instead.
 
 ```proto
-// The party that buys. One Party buys zero or more Orders.
-Party buyer = 2;                                          // entity message
-string buyer_id = 2 [(buf.validate.field).string.uuid = true];  // command message
+// The Party that buys, read with PartyQueryService.PartyByIdQuery. One Party buys zero or more Orders.
+string buyer_id = 2 [(buf.validate.field).string.uuid = true];
+repeated OrderLine lines = 3;  // component
 ```
 
 ## Rule 3: A lifecycle is one enum field
@@ -100,16 +104,18 @@ message Subscription {
 }
 ```
 
-## Rule 11: Classify with custom options
+## Rule 11: Classify and mark the kind with custom options
 
-Every message MUST set `(example.shared.v1.default_classification)` (Data Rule 17). A field with a different level MUST set `(example.shared.v1.classification)`.
+Every message MUST set `(example.shared.v1.default_classification)` (Data Rule 17). A field with a different level MUST set `(example.shared.v1.classification)`. Every message MUST set `(example.shared.v1.data_kind)` with a `DataKind` value (Data Rule 13).
 
 ```proto
 extend google.protobuf.MessageOptions { Classification default_classification = 50001; }
+extend google.protobuf.MessageOptions { DataKind data_kind = 50002; }
 extend google.protobuf.FieldOptions { Classification classification = 50001; }
 
 message Party {
   option (example.shared.v1.default_classification) = CLASSIFICATION_INTERNAL;
+  option (example.shared.v1.data_kind) = DATA_KIND_ENTITY;
   optional string date_of_birth = 3 [(example.shared.v1.classification) = CLASSIFICATION_PERSONAL];
 }
 ```

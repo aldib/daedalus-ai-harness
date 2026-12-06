@@ -20,7 +20,7 @@ dist/openapi.yaml                   # Step 2, generated bundle used by Steps 3 t
 
 ## Step 1: Generate the OpenAPI data model from TypeSpec
 
-Generate `openapi/generated/data-model.yaml` from the TypeSpec model with the `@typespec/openapi3` emitter, set to OpenAPI 3.1.0. The output MUST meet `rules/data/design/openapi_rules.md`. Where the emitter cannot produce a required construct, record the gap as `rules/data/design/typespec_rules.md` Rule 3 requires.
+Generate `openapi/generated/data-model.yaml` from the TypeSpec model with the `@typespec/openapi3` emitter, set to OpenAPI 3.1.0. The emitter embeds every referenced model, so then run a project script from `scripts/` that replaces each property referencing an entity, a schema with `x-data-kind: ENTITY`, with a `Uuid` property named `<role>Id`, and removes each to-many entity reference (`rules/data/design/openapi_rules.md` Rule 2). The output MUST meet `rules/data/design/openapi_rules.md`. Where the emitter cannot produce a required construct, record the gap as `rules/data/design/typespec_rules.md` Rule 3 requires.
 
 ## Step 2: Write the API contract and bundle it
 

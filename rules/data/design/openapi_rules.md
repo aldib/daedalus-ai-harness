@@ -12,17 +12,21 @@ These rules apply when you express a data model as OpenAPI 3.1 schemas. They app
 - Each bounded context MUST own its OpenAPI document. MUST NOT `$ref` a schema from another context's document (Data Rule 8).
 - `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST come from the TypeSpec shared kernel (Data Rule 7). MUST NOT redefine them by hand.
 
-## Rule 2: References are named by role, with cardinality
+## Rule 2: Entities are referenced by ID, components are embedded
 
-Within a context, an entity reference MUST be a `$ref` property named by its role, such as `buyer` (Data Rule 3). A reference to another context, and every reference in a command, MUST be a `Uuid` property named `<role>Id`. The `description` MUST state the cardinality of both sides.
+OpenAPI cannot navigate a graph, so map it as Data Rule 21 sets out.
+
+- A reference to an entity, in any context or schema, MUST be a `Uuid` property named `<role>Id`. Its `description` MUST name the entity, the query that reads it and the cardinality of both sides.
+- A component or value object MUST be embedded with `$ref`, such as `lines`.
+- MUST NOT carry a to-many entity reference, such as `Party.orders`. Offer a list query filtered by the owner's ID instead.
 
 ```yaml
-buyer:    # entity schema
-  $ref: "#/components/schemas/Party"
-  description: The party that buys. One Party buys zero or more Orders.
-buyerId:  # command schema
+buyerId:  # entity reference
   $ref: "#/components/schemas/Uuid"
-  description: The party that buys.
+  description: The Party that buys, read with GET /v1/parties/{partyId}. One Party buys zero or more Orders.
+lines:    # component
+  type: array
+  items: { $ref: "#/components/schemas/OrderLine" }
 ```
 
 ## Rule 3: A lifecycle is one enum property
@@ -92,14 +96,15 @@ MUST NOT use `type: object` without `properties`, `additionalProperties: true` o
 
 Every constraint that JSON Schema can express MUST use its keyword: `minimum`, `maximum`, `minLength`, `maxLength`, `pattern`, `enum`, `multipleOf`, `minItems` or `maxItems` (Data Rule 15). Any other constraint MUST be stated in the `description` with a valid and an invalid example. A reference property's `description` MUST state its removal behaviour: block, cascade or retain.
 
-## Rule 11: Classify with an extension
+## Rule 11: Classify and mark the kind with extensions
 
-Every schema MUST carry `x-classification` with a `Classification` level (Data Rule 17). A property with a different level MUST override it.
+Every schema MUST carry `x-classification` with a `Classification` level (Data Rule 17). A property with a different level MUST override it. Every object schema MUST carry `x-data-kind` with a `DataKind` value: `ENTITY`, `COMPONENT` or `VALUE_OBJECT` (Data Rule 13).
 
 ```yaml
 Party:
   type: object
   x-classification: INTERNAL
+  x-data-kind: ENTITY
   properties:
     dateOfBirth: { $ref: "#/components/schemas/Date", x-classification: PERSONAL }
 ```
