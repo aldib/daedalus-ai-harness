@@ -12,7 +12,7 @@ paths:
 
 # Container Image Build Workflow
 
-These rules set the six steps that turn an image manifest into a released image. The manifest is the file that defines the image, such as a `Dockerfile` or `Containerfile`. The steps apply to service images and tool images alike, and run in CI on every change to the manifest or its build context, and on the monthly rebuild of Container Rule 15. The design files win in any conflict: `rules/iac/design/general_rules.md`, then `rules/iac/design/container_rules.md`, then `rules/iac/design/docker_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Container Rule n" and "Docker Rule n" refer to the two design files.
+These rules set the seven steps that turn an image manifest into a released image. The manifest is the file that defines the image, such as a `Dockerfile` or `Containerfile`. The steps apply to service images and tool images alike, except Step 5, which applies to service images only. They run in CI on every change to the manifest or its build context, and on the monthly rebuild of Container Rule 15. The design files win in any conflict: `rules/iac/design/general_rules.md`, then `rules/iac/design/container_rules.md`, then `rules/iac/design/docker_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Container Rule n" and "Docker Rule n" refer to the two design files.
 
 Projects SHOULD use Docker to write and build images, with a `Dockerfile` that meets `rules/iac/design/docker_rules.md` and `docker buildx` for Steps 2 and 4. Using another build tool, such as Podman, Buildah or kaniko, needs a reason recorded in the project's `README.md`, approved as `rules/general_rules.md` Rule 1 requires. The steps themselves do not depend on the tool. Each step SHOULD run as a Task task, as `rules/iac/design/taskfile_rules.md` Rule 15 sets out. The Commands section shows the Docker toolchain.
 
@@ -21,7 +21,7 @@ order-api/Dockerfile        # Step 1, the manifest
 order-api/.dockerignore     # Step 1, the build context allowlist
 .hadolint.yaml              # Step 2, linter configuration
 .gitleaks.toml              # Step 3, secret scanner configuration
-dist/order-api.build.json   # Step 4, build metadata with the image digest
+dist/order-api.build.json   # Step 4 or 5, build metadata with the image digest
 ```
 
 # Workflow
@@ -49,11 +49,22 @@ A leaked secret MUST be revoked and replaced, not only deleted from the file.
 Build the image once, for every target platform (Container Rule 18), with provenance and an SBOM attached (Container Rule 14).
 
 - Pass the OCI annotation values as build arguments (Docker Rule 12). Derive `created` from the commit time, so that the build stays reproducible (Container Rule 16).
-- Push the image to a staging repository by digest only, with no release tag. Record the digest in the build metadata file.
-- Steps 5 and 6 MUST use this digest. MUST NOT rebuild the image after this step (Container Rule 3).
+- Build the `full` stage: the application on the latest Ubuntu LTS release (Container Rule 5). For a tool image, this is the final image. For a service image, Step 5 reduces it.
+- Push the final image to a staging repository by digest only, with no release tag, and record the digest in the build metadata file. A service image is pushed at the end of Step 5.
+- Steps 6 and 7 MUST use this digest. MUST NOT rebuild the image after it is pushed (Container Rule 3).
 - A developer MAY load the image into the local image store instead of pushing it, to run it locally. MUST NOT release a locally built image.
 
-## Step 5: Scan the image for vulnerabilities
+## Step 5: Reduce the service image with Chisel
+
+Service images only. Tool images skip this step.
+
+- Cut only the package slices the service needs with Ubuntu Chisel, from the same Ubuntu LTS release as the `full` stage, into an empty root filesystem for each target platform.
+- Build the `runtime` stage from `scratch`, with that root filesystem and the application files copied from the `full` stage.
+- Give the reason for each slice in a comment next to the `chisel cut` command. If a needed package has no slice, record the gap in the project's `README.md`.
+- Push the reduced image to staging by digest, as Step 4 sets out.
+- Check the pushed image: it MUST start and pass its health check, and MUST NOT contain a shell or a package manager.
+
+## Step 6: Scan the image for vulnerabilities
 
 Scan the staged image by digest, for every platform it contains.
 
@@ -62,13 +73,13 @@ Scan the staged image by digest, for every platform it contains.
 - SHOULD report high vulnerabilities without failing, and track them as issues.
 - Accept a finding only in the scanner's ignore file, with the vulnerability ID, the reason and an expiry date no later than 90 days ahead.
 
-## Step 6: Tag, sign and release the image
+## Step 7: Tag, sign and release the image
 
-Only an image that passed Step 5 gets a release tag.
+Only an image that passed Step 6 gets a release tag.
 
 - Copy the staged image to the release repository and tag it with its version and source revision (Container Rule 4).
 - The step MUST fail if the version tag already exists. SHOULD also set the release repository to refuse tag overwrites.
-- Check that each release tag resolves to the digest scanned in Step 5.
+- Check that each release tag resolves to the digest scanned in Step 6.
 - Sign the image by digest (Container Rule 14). Deployments reference that digest.
 
 # Commands
@@ -79,8 +90,9 @@ Only an image that passed Step 5 gets a release tag.
 | 2 | `hadolint`, `docker build --check` | None verified |
 | 3 | `gitleaks`, `trivy config` | `trufflehog`, `checkov` |
 | 4 | `docker buildx build` | `buildah`, `kaniko` |
-| 5 | `trivy image` | `grype`, `docker scout cves` |
-| 6 | `crane`, `cosign` | `skopeo`, `regctl`, Notation |
+| 5 | Ubuntu Chisel (`chisel cut`) | None: Chisel is required |
+| 6 | `trivy image` | `grype`, `docker scout cves` |
+| 7 | `crane`, `cosign` | `skopeo`, `regctl`, Notation |
 
 ## Steps 2 and 3: Lint and scan the manifest
 
@@ -92,22 +104,47 @@ trivy config --severity CRITICAL,HIGH --exit-code 1 order-api
 gitleaks git --redact .   # first run in a repository only
 ```
 
-## Step 4: Build and stage by digest
+## Step 4: Build the full image
 
 ```bash
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
 STAGE=registry.example.com/staging/order-api
-docker buildx build order-api \
-  --platform linux/amd64,linux/arm64 \
-  --provenance=mode=max --sbom=true \
-  --build-arg VERSION=1.4.2 --build-arg REVISION=$(git rev-parse HEAD) \
-  --build-arg CREATED=$(date -u -d @$SOURCE_DATE_EPOCH +%Y-%m-%dT%H:%M:%S+00:00) \
-  --output type=image,name=$STAGE,push-by-digest=true,push=true,rewrite-timestamp=true \
-  --metadata-file dist/order-api.build.json
-DIGEST=$(jq -r '."containerimage.digest"' dist/order-api.build.json)
+BUILD=(order-api --platform linux/amd64,linux/arm64 --provenance=mode=max --sbom=true
+  --build-arg VERSION=1.4.2 --build-arg REVISION=$(git rev-parse HEAD)
+  --build-arg CREATED=$(date -u -d @$SOURCE_DATE_EPOCH +%Y-%m-%dT%H:%M:%S+00:00))
+PUSH=(--output type=image,name=$STAGE,push-by-digest=true,push=true,rewrite-timestamp=true
+  --metadata-file dist/order-api.build.json)
+docker buildx build "${BUILD[@]}" --target full                # service image: build only
+docker buildx build "${BUILD[@]}" --target full "${PUSH[@]}"   # tool image: build and stage
+DIGEST=$(jq -r '."containerimage.digest"' dist/order-api.build.json)   # tool image
 ```
 
-## Step 5: Scan the staged image
+## Step 5: Reduce with Chisel, stage and check
+
+```dockerfile
+FROM --platform=$BUILDPLATFORM golang:1.23@sha256:… AS chisel
+ARG TARGETARCH
+RUN go install github.com/canonical/chisel/cmd/chisel@v1.2.0 && mkdir /rootfs \
+ && chisel cut --release ubuntu-26.04 --arch $TARGETARCH --root /rootfs \
+      base-files_base ca-certificates_data   # directory layout; TLS roots
+
+FROM scratch AS runtime
+COPY --from=chisel /rootfs /
+COPY --from=full /app /app
+USER 10001:10001
+ENTRYPOINT ["/app/order-api"]
+```
+
+```bash
+docker buildx build "${BUILD[@]}" --target runtime "${PUSH[@]}"
+DIGEST=$(jq -r '."containerimage.digest"' dist/order-api.build.json)
+docker run -d --name smoke "$STAGE@$DIGEST" && sleep 5
+docker exec smoke /app/order-api healthcheck
+! docker exec smoke /bin/sh -c true
+docker rm -f smoke
+```
+
+## Step 6: Scan the staged image
 
 ```bash
 for p in linux/amd64 linux/arm64; do
@@ -116,7 +153,7 @@ for p in linux/amd64 linux/arm64; do
 done
 ```
 
-## Step 6: Release, check and sign
+## Step 7: Release, check and sign
 
 ```bash
 RELEASE=registry.example.com/order-api

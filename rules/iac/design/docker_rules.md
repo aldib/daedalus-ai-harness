@@ -40,10 +40,11 @@ docker buildx build --secret id=npmrc,src=$HOME/.npmrc .
 Container Rules 5 and 6 apply. Write each `FROM` with both a tag and a digest. Name each stage with `AS`.
 
 ```dockerfile
-FROM gcr.io/distroless/java21-debian12:nonroot@sha256:4b1e… AS runtime
+FROM ubuntu:26.04@sha256:4b1e… AS full
 ```
 
-- Use `scratch` for a static binary, and a distroless or hardened image for a language runtime.
+- Start the `full` stage of every image from the latest Ubuntu LTS release (Container Rule 5).
+- Start the `runtime` stage of a service image from `scratch`, with the root filesystem cut by Chisel (`rules/iac/implementation/container_workflow.md` Step 5).
 - Let Dependabot or Renovate propose digest updates as pull requests (Container Rule 15).
 
 ## Rule 4: Use named multi-stage builds
@@ -52,6 +53,7 @@ Container Rule 7 applies to service images.
 
 - Copy the built artefact with `COPY --from=<stage>`, using the stage name, not its index.
 - Put tests in their own stage and run them with `--target test`, so that test files never reach the runtime stage.
+- Name the stages `build` for compiling, `full` for the application on Ubuntu LTS and, in a service image, `runtime` for the image reduced with Chisel.
 - A tool image MAY be the `build` stage of a service image (Container Rule 19).
 
 ```dockerfile
@@ -62,7 +64,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -o /out/order-api ./cmd/order-api
 
-FROM scratch AS runtime
+FROM ubuntu:26.04@sha256:… AS full
 COPY --from=build /out/order-api /app/order-api
 USER 10001:10001
 ENTRYPOINT ["/app/order-api"]
@@ -166,7 +168,7 @@ SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) docker buildx build \
 
 ## Rule 16: Lint, scan and sign in the pipeline
 
-Container Rule 14 applies. Lint every `Dockerfile` with `hadolint` and `docker build --check`, scan it and its image, and sign the image by digest, as Steps 2, 3, 5 and 6 of `rules/iac/implementation/container_workflow.md` set out.
+Container Rule 14 applies. Lint every `Dockerfile` with `hadolint` and `docker build --check`, scan it and its image, and sign the image by digest, as Steps 2, 3, 6 and 7 of `rules/iac/implementation/container_workflow.md` set out.
 
 ## Rule 17: Run containers with least privilege
 

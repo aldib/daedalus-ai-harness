@@ -51,12 +51,15 @@ IaC Rules 5 and 6 apply. The same image MUST run unchanged in every environment,
 - Deployments MUST reference the image by digest, such as `order-api@sha256:…`, or by an immutable tag.
 - MUST NOT deploy the `latest` tag, because it does not say which build runs.
 
-## Rule 5: Start from a minimal base image
+## Rule 5: Start from the latest Ubuntu LTS release
 
-Service images only. Use the smallest base image that runs the workload, such as an empty image for a static binary or a distroless image for a language runtime. Every extra package adds attack surface and vulnerabilities to patch.
+Every image MUST start from the latest Ubuntu LTS release, such as `ubuntu:26.04`, pinned by digest (Rule 6). One distribution everywhere gives one patch stream and one source of vulnerability data.
 
-- SHOULD NOT include a shell, package manager or debugging tools in the runtime image.
-- Debug a running container with the runtime's ephemeral debug container feature, not with tools baked into the image.
+- SHOULD move every image to a new Ubuntu LTS release within 6 months of its release.
+- A service image MUST be reduced with Ubuntu Chisel to the package slices the service needs (`rules/iac/implementation/container_workflow.md` Step 5). Its runtime image then has no shell, package manager or debugging tools, because every extra package adds attack surface and vulnerabilities to patch.
+- A tool image keeps the full Ubuntu LTS image (Rule 19).
+- A build stage MAY start from another pinned image, such as a language toolchain image, because only the built artefact leaves it (Rule 7).
+- Debug a running service container with the runtime's ephemeral debug container feature, not with tools baked into the image.
 
 ## Rule 6: Pin every base image and dependency
 

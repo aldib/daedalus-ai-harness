@@ -139,9 +139,10 @@ Expose each step of an implementation workflow as its own task, so that develope
 | `rules/iac/implementation/container_workflow.md` Step 2 | `image:lint` |
 | Step 3 | `image:scan-manifest` |
 | Step 4 | `image:build` |
-| Step 5 | `image:scan` |
-| Step 6 | `image:release` |
-| Steps 2 to 6 | `image:ci` |
+| Step 5, service images only | `image:reduce` |
+| Step 6 | `image:scan` |
+| Step 7 | `image:release` |
+| Steps 2 to 7 | `image:ci` |
 
 ## Rule 16: Validate the Taskfile in CI
 
