@@ -168,3 +168,39 @@ build:
     - cmd: pwsh -NoProfile -File scripts/build-image.ps1 {{.CLI_ARGS}}
       platforms: [windows]
 ```
+
+## Rule 18: Describe each task in plain words, without listing tools
+
+- A task's `desc` and `summary` MUST NOT name the tools the task runs, such as `docker`, `shellcheck`, `pwsh` or `cosign`.
+- Each `desc` MUST say what the task does in one clear, concise sentence, in the imperative, of no more than 80 characters.
+- A `summary` MUST be concise. Keep it to a few short sentences on inputs and side effects.
+
+```yaml
+# Wrong: names tools
+build:
+  desc: Runs docker buildx build with cosign signing
+
+# Right: says what the task does
+build:
+  desc: Build the order-api image for every target platform
+```
+
+## Rule 19: Prefix internal variables with an underscore and keep them out of descriptions
+
+- A variable that a task generates for its own convenience MUST start with `_`, such as `_IMAGE_TAG`.
+- A `desc` or `summary` MUST NOT name or describe such a variable. Describe the result the user gets instead.
+- Do not use a `_` variable as an input. Inputs are declared under `requires` (Rule 9).
+
+```yaml
+# Wrong: exposes an internal variable
+tag:
+  desc: Tag the image with _IMAGE_TAG
+  vars:
+    _IMAGE_TAG: '{{.VERSION}}-{{.REVISION}}'
+
+# Right: describes the result only
+tag:
+  desc: Tag the image with its version and revision
+  vars:
+    _IMAGE_TAG: '{{.VERSION}}-{{.REVISION}}'
+```

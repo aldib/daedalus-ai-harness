@@ -177,3 +177,20 @@ USER 10001:10001
 WORKDIR /workspace
 CMD ["/bin/bash"]
 ```
+
+## Rule 20: Prefer the base image's distribution packages
+
+Every image MUST take a package from the distribution of its base image (Rule 5) before any other source, unless the user specifies otherwise. Distribution packages get security patches from one source.
+
+- If the distribution has the package, install it with its package manager, pinned by major and minor version (Rule 6).
+- If the distribution does not have the package, MUST ask the user, before writing the manifest, whether to build it from source in a multi-stage build or import it from an external image.
+- MUST NOT fetch a package from an unnamed URL or a third-party repository without that approval.
+
+```dockerfile
+# The distribution has no package: build it from source in its own stage
+FROM ubuntu:26.04 AS build-libfoo
+RUN make -C /src/libfoo install DESTDIR=/out
+
+FROM ubuntu:26.04
+COPY --from=build-libfoo /out/usr/local/ /usr/local/
+```
