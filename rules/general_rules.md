@@ -8,7 +8,8 @@ paths:
   - "**/*.dsl"
   - "**/adr/**/*.md"
   - "**/{Dockerfile,Containerfile}*"
-  - "**/{Taskfile,taskfile}*.{yml,yaml}"
+  - "**/Taskfile.yml"
+  - "**/*.Taskfile.yml"
 ---
 
 # General Rules for Every Rule File

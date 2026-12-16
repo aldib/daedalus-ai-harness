@@ -1,7 +1,7 @@
 ---
 paths:
-  - "**/{Taskfile,taskfile}*.{yml,yaml}"
-  - "**/taskfiles/**/*.{yml,yaml}"
+  - "**/Taskfile.yml"
+  - "**/*.Taskfile.yml"
 ---
 
 # Taskfile Automation Rules
@@ -38,7 +38,9 @@ IaC Rule 3 applies.
 
 ## Rule 5: Follow the Task style guide
 
-- Name the file `Taskfile.yml` and indent with two spaces.
+- Name every Taskfile with the suffix `.Taskfile.yml`, such as `taskfiles/image.Taskfile.yml`, so that it is recognisable anywhere in the repository. The root file is named `Taskfile.yml` exactly, because Task finds it only by that name.
+- MUST NOT use `taskfile.yml`, `Taskfile.yaml` or `.yaml` for an included file.
+- Indent with two spaces.
 - Order the top-level keys as `version`, `includes`, settings such as `output` and `set`, `vars`, `env`, then `tasks`.
 - Add the schema comment as the first line, so that editors validate the file.
 
@@ -61,9 +63,9 @@ Keep the root `Taskfile.yml` short. Put each domain in its own file under `taskf
 ```yaml
 includes:
   image:
-    taskfile: taskfiles/image.yml
+    taskfile: taskfiles/image.Taskfile.yml
     dir: order-api
-  api: taskfiles/api.yml
+  api: taskfiles/api.Taskfile.yml
 ```
 
 Refer to paths with `{{.ROOT_DIR}}` or `{{.TASKFILE_DIR}}`, not with paths relative to where the user runs `task`.

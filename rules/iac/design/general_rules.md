@@ -4,8 +4,8 @@ paths:
   - "**/*.{dockerfile,containerfile}"
   - "**/.{dockerignore,containerignore}"
   - "**/{compose,docker-compose}*.{yaml,yml}"
-  - "**/{Taskfile,taskfile}*.{yml,yaml}"
-  - "**/taskfiles/**/*.{yml,yaml}"
+  - "**/Taskfile.yml"
+  - "**/*.Taskfile.yml"
 ---
 
 # Infrastructure as Code Design Rules

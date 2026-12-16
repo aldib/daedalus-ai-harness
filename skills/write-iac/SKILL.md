@@ -6,8 +6,8 @@ paths:
   - "**/*.{dockerfile,containerfile}"
   - "**/.{dockerignore,containerignore}"
   - "**/{compose,docker-compose}*.{yaml,yml}"
-  - "**/{Taskfile,taskfile}*.{yml,yaml}"
-  - "**/taskfiles/**/*.{yml,yaml}"
+  - "**/Taskfile.yml"
+  - "**/*.Taskfile.yml"
 ---
 
 # Write infrastructure as code
