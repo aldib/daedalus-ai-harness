@@ -28,7 +28,7 @@ These rules apply to every file that defines how software is built, packaged, ru
 
 ## Rule 3: Pin major and minor versions in service images
 
-- In a final service image, pin every base image, package, tool and module to its major and minor version, such as `ubuntu:26.04`, `golang:1.23` or `curl=8.5.*`. Each rebuild then picks up the latest patch release, which carries the security fixes.
+- In a final service image, pin every base image, package, tool and module to its major and minor version, such as `alpine:3.25`, `golang:1.23` or `curl~8.24`. Each rebuild then picks up the latest patch release, which carries the security fixes.
 - MUST NOT pin a patch version or a digest in a service image. MUST NOT use `latest`, a major version alone, a range or a branch name either.
 - Base images and tool images are exempt. They MAY use the latest release of each dependency.
 - An application's own lock file, such as `go.sum` or `package-lock.json`, is out of scope. It follows the language's conventions.

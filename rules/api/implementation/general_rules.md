@@ -1,11 +1,15 @@
 ---
 paths:
-  - "**/*.graphql"
+  - "**/*.{graphql,gql}"
   - "**/*openapi*.{yaml,yml,json}"
   - "**/*.proto"
+  - "**/buf.yaml"
   - "**/buf.gen.yaml"
   - "**/codegen.ts"
   - "**/gqlgen.yml"
+  - "**/.spectral.yaml"
+  - "**/oapi-codegen.yaml"
+  - "**/tspconfig.yaml"
 ---
 
 # API Implementation General Rules

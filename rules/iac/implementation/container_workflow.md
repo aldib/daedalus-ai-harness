@@ -12,7 +12,7 @@ paths:
 
 # Container Image Build Workflow
 
-These rules set the seven steps that turn an image manifest into a released image. The manifest is the file that defines the image, such as a `Dockerfile` or `Containerfile`. The steps apply to service images and tool images alike, except Step 5, which applies to service images only. They run in CI on every change to the manifest or its build context, and on the monthly rebuild of Container Rule 15. The design files win in any conflict: `rules/iac/design/general_rules.md`, then `rules/iac/design/container_rules.md`, then `rules/iac/design/docker_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Container Rule n" and "Docker Rule n" refer to the two design files.
+These rules set the seven steps that turn an image manifest into a released image. The manifest is the file that defines the image, such as a `Dockerfile` or `Containerfile`. The steps apply to service images and tool images alike, except Step 5, which applies to service images only. They run in CI on every change to the manifest or its build context, and on the monthly rebuild of Container Rule 15. The design files win in any conflict: `rules/iac/design/general_rules.md`, then `rules/iac/design/container_rules.md`, then `rules/iac/design/docker_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Container Rule n" refers to `rules/iac/design/container_rules.md`, and "Docker Rule n" to `rules/iac/design/docker_rules.md`.
 
 Projects SHOULD use Docker to write and build images, with a `Dockerfile` that meets `rules/iac/design/docker_rules.md` and `docker buildx` for Steps 2 and 4. Using another build tool, such as Podman, Buildah or kaniko, needs a reason recorded in the project's `README.md`, approved as `rules/general_rules.md` Rule 1 requires. The steps themselves do not depend on the tool. Each step SHOULD run as a Task task, as `rules/iac/design/taskfile_rules.md` Rule 15 sets out. The Commands section shows the Docker toolchain.
 
@@ -48,19 +48,20 @@ A leaked secret MUST be revoked and replaced, not only deleted from the file.
 
 Build the image once, for every target platform (Container Rule 18), with provenance and an SBOM attached (Container Rule 14).
 
-- Pass the OCI annotation values as build arguments (Docker Rule 12). Derive `created` from the commit time, so that the build stays reproducible (Container Rule 16).
-- Build the `full` stage: the application on the latest Ubuntu LTS release (Container Rule 5). For a tool image, this is the final image. For a service image, Step 5 reduces it.
+- Pass the OCI annotation values as build arguments (Docker Rule 12). Pass `BASE_REGISTRY` only when the build pulls base images through a mirror (Container Rule 21). Derive `created` from the commit time, so that the build stays reproducible (Container Rule 16).
+- Build the `full` stage: the application on the latest Alpine stable release (Container Rule 5). For a tool image, this is the final image. For a service image, Step 5 reduces it.
 - Push the final image to a staging repository by digest only, with no release tag, and record the digest in the build metadata file. A service image is pushed at the end of Step 5.
 - Steps 6 and 7 MUST use this digest. MUST NOT rebuild the image after it is pushed (Container Rule 3).
 - A developer MAY load the image into the local image store instead of pushing it, to run it locally. MUST NOT release a locally built image.
 
-## Step 5: Reduce the service image with Chisel
+## Step 5: Reduce the service image to the packages it needs
 
 Service images only. Tool images skip this step.
 
-- Cut only the package slices the service needs with Ubuntu Chisel, from the same Ubuntu LTS release as the `full` stage, into an empty root filesystem for each target platform.
+- Install only the packages the service needs with `apk add --root /rootfs --initdb`, from the same Alpine release as the `full` stage, into an empty root filesystem for each target platform.
+- MUST NOT install `busybox`, `apk-tools` or `alpine-base`, because they bring the shell and the package manager. Install `alpine-release`, so that the vulnerability scanner of Step 6 detects the distribution.
 - Build the `runtime` stage from `scratch`, with that root filesystem and the application files copied from the `full` stage.
-- Give the reason for each slice in a comment next to the `chisel cut` command. If a needed package has no slice, record the gap in the project's `README.md`.
+- Give the reason for each package in a comment next to the `apk add` command.
 - Push the reduced image to staging by digest, as Step 4 sets out.
 - Check the pushed image: it MUST start and pass its health check, and MUST NOT contain a shell or a package manager.
 
@@ -90,7 +91,7 @@ Only an image that passed Step 6 gets a release tag.
 | 2 | `hadolint`, `docker build --check` | None verified |
 | 3 | `gitleaks`, `trivy config` | `trufflehog`, `checkov` |
 | 4 | `docker buildx build` | `buildah`, `kaniko` |
-| 5 | Ubuntu Chisel (`chisel cut`) | None: Chisel is required |
+| 5 | `apk add --root --initdb` | None: `apk` is required |
 | 6 | `trivy image` | `grype`, `docker scout cves` |
 | 7 | `crane`, `cosign` | `skopeo`, `regctl`, Notation |
 
@@ -119,17 +120,20 @@ docker buildx build "${BUILD[@]}" --target full "${PUSH[@]}"   # tool image: bui
 DIGEST=$(jq -r '."containerimage.digest"' dist/order-api.build.json)   # tool image
 ```
 
-## Step 5: Reduce with Chisel, stage and check
+## Step 5: Reduce with apk, stage and check
 
 ```dockerfile
-FROM --platform=$BUILDPLATFORM golang:1.23 AS chisel
-ARG TARGETARCH
-RUN go install github.com/canonical/chisel/cmd/chisel@v1.2 && mkdir /rootfs \
- && chisel cut --release ubuntu-26.04 --arch $TARGETARCH --root /rootfs \
-      base-files_base ca-certificates_data   # directory layout; TLS roots
+FROM ${BASE_REGISTRY}/library/alpine:3.25 AS rootfs
+# /etc/passwd, group and hosts; release file for the scanner; TLS roots.
+# ca-certificates-bundle has no semantic version (Container Rule 6).
+# hadolint ignore=DL3018
+RUN apk add --no-cache --root /rootfs --initdb \
+      --keys-dir /etc/apk/keys --repositories-file /etc/apk/repositories \
+      alpine-baselayout-data~3.8 alpine-release~3.25 ca-certificates-bundle \
+ && mkdir -m 1777 /rootfs/tmp
 
 FROM scratch AS runtime
-COPY --from=chisel /rootfs /
+COPY --from=rootfs /rootfs /
 COPY --from=full /app /app
 USER 10001:10001
 ENTRYPOINT ["/app/order-api"]

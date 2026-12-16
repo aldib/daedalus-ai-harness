@@ -10,7 +10,7 @@ These rules apply when you express a data model as proto3 messages. They apply `
 ## Rule 1: One package per bounded context
 
 - Each bounded context MUST own its package, such as `example.sales.v1`. MUST NOT import another context's package (Data Rule 8).
-- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST be defined once, in a shared kernel package such as `example.shared.v1`, and imported (Data Rule 7).
+- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST come from the TypeSpec shared kernel, emitted as a package such as `example.shared.v1`, and be imported (Data Rule 7). MUST NOT redefine them by hand.
 
 ## Rule 2: Entities are referenced by ID, components are embedded
 
@@ -81,7 +81,7 @@ A value object MUST be a message with no ID field (Data Rule 13). A measured num
 ```proto
 message Weight {
   // Rounded half-even.
-  string value = 1 [(buf.validate.field).string.pattern = "^[0-9]+(\\.[0-9]{1,3})?$"];
+  string value = 1 [(buf.validate.field).string.pattern = "^[0-9]+([.][0-9]{1,3})?$"];
   WeightUnit unit = 2 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
 }
 ```

@@ -6,7 +6,7 @@ paths:
 
 # Protobuf Rules
 
-These rules apply to every proto3 schema used for gRPC or another protobuf transport. They apply `rules/api/design/general_rules.md` to protobuf. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to that file.
+These rules apply to every proto3 schema used for gRPC or another protobuf transport. They apply `rules/api/design/general_rules.md` to protobuf. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/design/general_rules.md`.
 
 Protobuf case: `PascalCase` messages, services, RPCs and enums. `snake_case` fields. `UPPER_SNAKE_CASE` enum values, prefixed with the enum name.
 

@@ -1,13 +1,14 @@
 ---
 paths:
   - "**/*.feature"
-  - "**/*.mmd"
+  - "**/*.{mmd,mermaid}"
+  - "**/*use-case*.md"
   - "**/.gplintrc"
 ---
 
 # Functional Requirements Workflow
 
-These rules set the steps that turn a use case into Gherkin features, Mermaid use case diagrams and generated HTML documentation. They apply when you write or change functional requirements. The design files win in any conflict: `rules/functional_requirements/design/general_rules.md`, `rules/functional_requirements/design/gherkin_rules.md` and `rules/functional_requirements/design/mermaid_usecase_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Gherkin Rule n" and "Mermaid Rule n" refer to those two technology files.
+These rules set the steps that turn a use case into Gherkin features, Mermaid use case diagrams and generated HTML documentation. They apply when you write or change functional requirements. The design files win in any conflict: `rules/functional_requirements/design/general_rules.md`, `rules/functional_requirements/design/gherkin_rules.md` and `rules/functional_requirements/design/mermaid_usecase_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "Gherkin Rule n" refers to `rules/functional_requirements/design/gherkin_rules.md`, and "Mermaid Rule n" to `rules/functional_requirements/design/mermaid_usecase_rules.md`.
 
 ## Rule 1: Take the documentation folders from the project
 
@@ -52,7 +53,7 @@ Create or update `use-cases-<actor>.mmd` for each actor that starts at least one
 ## Step 4: Lint the features and diagrams
 
 - Lint every `.feature` file with gplint, using the `.gplintrc` under Commands.
-- Parse every `.mmd` file with the pinned Mermaid library, and fail on any parse error.
+- Parse every diagram with the pinned Mermaid library, and fail on any parse error: each `.mmd` and `.mermaid` file, and each `mermaid` code block in a `*use-case*.md` file (the files `rules/functional_requirements/design/mermaid_usecase_rules.md` covers).
 
 ## Step 5: Scan for secrets
 
@@ -94,14 +95,20 @@ const dom = new JSDOM(""); globalThis.window = dom.window; globalThis.document =
 const { default: mermaid } = await import("mermaid");
 let failed = 0;
 for (const f of process.argv.slice(2)) {
-  try { await mermaid.parse(readFileSync(f, "utf8")); } catch (e) { failed++; console.error(f, e.message); }
+  const text = readFileSync(f, "utf8");  // a Markdown file holds diagrams in mermaid code blocks
+  const diagrams = f.endsWith(".md") ? [...text.matchAll(/^```mermaid\n([\s\S]*?)^```/gm)].map((m) => m[1]) : [text];
+  for (const d of diagrams) {
+    try { await mermaid.parse(d); } catch (e) { failed++; console.error(f, e.message); }
+  }
 }
 process.exit(failed ? 1 : 0);
 ```
 
 ```bash
 npx gplint <doc_src_root_folder>/requirements/functional
-node scripts/parse-mermaid.mjs <doc_src_root_folder>/requirements/functional/*/*.mmd
+shopt -s globstar nullglob
+node scripts/parse-mermaid.mjs <doc_src_root_folder>/requirements/functional/*/*.{mmd,mermaid} \
+  <doc_src_root_folder>/**/*use-case*.md
 ```
 
 ## Step 5: Scan

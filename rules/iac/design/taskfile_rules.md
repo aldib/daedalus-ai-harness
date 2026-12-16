@@ -118,7 +118,7 @@ preconditions:
 
 ## Rule 13: Keep commands short and portable
 
-- Keep each command to one line. Move logic longer than five lines into a script under `scripts/`, written for both bash and PowerShell (Rule 17).
+- Keep each command to one line. Move a task's logic into a script under `scripts/` when it needs more than 20 commands, and write the script for both bash and PowerShell (Rule 17).
 - Write one-line commands that Task's built-in shell runs on Linux, macOS and Windows, so that they need no second form.
 - Pass extra arguments with `{{.CLI_ARGS}}`, such as `task test -- -run TestOrder`.
 

@@ -5,7 +5,7 @@ paths:
 
 # REST and OpenAPI Rules
 
-These rules apply to every REST API described in OpenAPI 3.1. They apply `rules/api/design/general_rules.md` to REST. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to that file.
+These rules apply to every REST API described in OpenAPI 3.1. They apply `rules/api/design/general_rules.md` to REST. That file wins in any conflict. It owns the rules on UUIDs, ISO 8601, suffixes, money and errors, so they are not repeated here. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/design/general_rules.md`.
 
 OpenAPI case: `PascalCase` schemas, `camelCase` properties and `operationId`, `kebab-case` path segments, `UPPER_SNAKE_CASE` enum values.
 
@@ -89,7 +89,7 @@ Money:
   type: object
   required: [amount, currencyCode]
   properties:
-    amount: { type: string, pattern: '^-?\d+(\.\d+)?$' }
+    amount: { type: string, pattern: '^-?[0-9]+([.][0-9]+)?$' }
     currencyCode: { type: string, pattern: '^[A-Z]{3}$' }
 ```
 

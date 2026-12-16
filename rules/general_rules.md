@@ -1,13 +1,18 @@
 ---
 paths:
   - "**/*.tsp"
+  - "**/tspconfig.yaml"
   - "**/*.proto"
   - "**/*.{graphql,gql}"
   - "**/*openapi*.{yaml,yml,json}"
   - "**/*.feature"
+  - "**/*.{mmd,mermaid}"
   - "**/*.dsl"
-  - "**/adr/**/*.md"
+  - "**/{adr,decisions}/*.md"
   - "**/{Dockerfile,Containerfile}*"
+  - "**/*.{dockerfile,containerfile}"
+  - "**/.{dockerignore,containerignore}"
+  - "**/{compose,docker-compose}*.{yaml,yml}"
   - "**/Taskfile.yml"
   - "**/*.Taskfile.yml"
 ---
@@ -42,7 +47,7 @@ When you find two rules that disagree, change the lower-ranked file so it points
 
 ## Rule 5: Apply the four design principles
 
-Every artefact MUST apply these four principles. The other files set how each one applies to their artefact, such as `rules/data/design/general_rules.md` Rule 7 for reusable schemas and Rule 20 for inheritance.
+Every artefact MUST apply these four principles. The other files set how each one applies to their artefact, such as `rules/data/design/general_rules.md` Rules 7 and 20 for reusable schemas and inheritance.
 
 | Principle | Rule | Check |
 |-----------|------|-------|

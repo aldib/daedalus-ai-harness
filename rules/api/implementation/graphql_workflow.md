@@ -1,6 +1,6 @@
 ---
 paths:
-  - "**/*.graphql"
+  - "**/*.{graphql,gql}"
   - "**/codegen.ts"
   - "**/gqlgen.yml"
   - "**/tspconfig.yaml"

@@ -50,3 +50,7 @@ Teammates who trust the folder get the marketplace registered for them. Each of 
 Automatic updates are off by default for your own marketplaces. Run `/plugin marketplace update agent-shared-rules`, or turn on automatic updates in `/plugin`, under the Marketplaces tab.
 
 [plugin.json](.claude-plugin/plugin.json) has no `version` field, so installs follow the latest commit. If you add a `version`, raise it with every release, because users do not receive later commits while it stays the same.
+
+# License
+
+Mozilla Public License 2.0. See [LICENSE](LICENSE).

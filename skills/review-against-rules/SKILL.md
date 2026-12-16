@@ -15,7 +15,7 @@ Review the files named in `$ARGUMENTS`. If it is `diff` or empty, review the cha
 
 ## Step 2: Read the rules that apply
 
-Always read `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, except for a target that is only a Dockerfile or Taskfile. Then read the files for each target:
+Always read `${CLAUDE_PLUGIN_ROOT}/rules/general_rules.md`. Also read `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, except for a target that is only a Dockerfile or Taskfile. Then read the files for each target:
 
 | Target | Rule files under `${CLAUDE_PLUGIN_ROOT}/rules/` |
 |--------|------------------|
@@ -27,8 +27,8 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, except fo
 | ADR (`decisions/*.md`, `adr/*.md`) | `architecture/design/general_rules.md`, `architecture/design/adr_rules.md` |
 | `*.feature`, `.gplintrc` | `functional_requirements/design/general_rules.md`, `functional_requirements/design/gherkin_rules.md`, `functional_requirements/implementation/general_workflow.md` |
 | `*.mmd` use case diagram | `functional_requirements/design/general_rules.md`, `functional_requirements/design/mermaid_usecase_rules.md`, `functional_requirements/implementation/general_workflow.md` |
-| `Dockerfile`, `Containerfile`, `.dockerignore`, Compose file | `general_rules.md`, `iac/design/general_rules.md`, `iac/design/container_rules.md`, `iac/design/docker_rules.md`, `iac/implementation/container_workflow.md` |
-| `Taskfile.yml`, `*.Taskfile.yml` | `general_rules.md`, `iac/design/general_rules.md`, `iac/design/taskfile_rules.md`, plus `iac/implementation/container_workflow.md` when it builds images |
+| `Dockerfile`, `Containerfile`, `.dockerignore`, Compose file | `iac/design/general_rules.md`, `iac/design/container_rules.md`, `iac/design/docker_rules.md`, `iac/implementation/container_workflow.md` |
+| `Taskfile.yml`, `*.Taskfile.yml` | `iac/design/general_rules.md`, `iac/design/taskfile_rules.md`, plus `iac/implementation/container_workflow.md` when it builds images |
 
 A hand-written OpenAPI, GraphQL or protobuf data model breaks `data/design/typespec_rules.md` Rule 1. Report it once per file.
 

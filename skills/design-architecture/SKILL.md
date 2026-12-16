@@ -14,19 +14,20 @@ This skill applies the rules in the plugin's `rules/architecture/design/` folder
 
 ## Step 1: Read the rules
 
-1. Read `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/general_rules.md`. It wins over the other architecture files.
-2. Read the file for each thing you write:
+1. Read `${CLAUDE_PLUGIN_ROOT}/rules/general_rules.md`. It defines MUST, SHOULD and MAY, and wins over every other file.
+2. Read `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/general_rules.md`. It wins over the other architecture files.
+3. Read the file for each thing you write:
 
 | You write | Rule file |
 |-----------|-----------|
 | A Structurizr workspace (`*.dsl`) | `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/structurizr_rules.md` |
 | An architecture decision | `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/adr_rules.md` |
 
-3. Read `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md` when the architecture carries commands, queries or events, because general Rule 17 depends on it.
+4. Read `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md` when the architecture carries commands, queries or events, because `rules/architecture/design/general_rules.md` Rule 17 depends on it.
 
 ## Step 2: Apply the rules
 
-Write the model as a Structurizr workspace unless the user names another tool. When a change is an important decision as general Rule 14 defines it, write an ADR for it in the same change.
+Write the model as a Structurizr workspace unless the user names another tool. When a change is an important decision as `rules/architecture/design/general_rules.md` Rule 14 defines it, write an ADR for it in the same change.
 
 ## Step 3: Check before you finish
 

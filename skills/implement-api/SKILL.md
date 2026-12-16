@@ -19,8 +19,9 @@ This skill applies the workflows in the plugin's `rules/api/implementation/` fol
 
 ## Step 1: Read the rules
 
-1. Read `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/general_rules.md`. It owns the languages, generated files, scanning, pinning and privacy.
-2. Read the workflow for the API style:
+1. Read `${CLAUDE_PLUGIN_ROOT}/rules/general_rules.md`. It defines MUST, SHOULD and MAY, and wins over every other file.
+2. Read `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/general_rules.md`. It owns the languages, generated files, scanning, pinning and privacy.
+3. Read the workflow for the API style:
 
 | Style | Workflow file |
 |-------|---------------|
@@ -28,8 +29,8 @@ This skill applies the workflows in the plugin's `rules/api/implementation/` fol
 | GraphQL | `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/graphql_workflow.md` |
 | gRPC and protobuf | `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/protobuf_workflow.md` |
 
-3. Use the `design-api` skill for the contract you write in Step 2 of the workflow, and the `model-data` skill when the TypeSpec model changes. The design rules win over the workflows.
-4. Read the project's `CLAUDE.md` for the `## API implementation` section. If it is missing, ask for the server and client languages. MUST NOT guess them.
+4. Use the `design-api` skill for the contract you write in Step 2 of the workflow, and the `model-data` skill when the TypeSpec model changes. The design rules win over the workflows.
+5. Read the project's `CLAUDE.md` for the `## API implementation` section. If it is missing, ask for the server and client languages. MUST NOT guess them.
 
 ## Step 2: Follow the six steps in order
 

@@ -51,13 +51,14 @@ IaC Rules 5 and 6 apply. The same image MUST run unchanged in every environment,
 - Deployments MUST reference the image by digest, such as `order-api@sha256:…`, or by an immutable tag.
 - MUST NOT deploy the `latest` tag, because it does not say which build runs.
 
-## Rule 5: Start from the latest Ubuntu LTS release
+## Rule 5: Start from the latest Alpine Linux stable release
 
-Every image MUST start from the latest Ubuntu LTS release, named by its version tag, such as `ubuntu:26.04` (Rule 6). One distribution everywhere gives one patch stream and one source of vulnerability data.
+Every image MUST start from the latest Alpine Linux stable release, named by its version tag, such as `alpine:3.25` (Rule 6). One distribution everywhere gives one patch stream and one source of vulnerability data.
 
-- SHOULD move every image to a new Ubuntu LTS release within 6 months of its release.
-- A service image MUST be reduced with Ubuntu Chisel to the package slices the service needs (`rules/iac/implementation/container_workflow.md` Step 5). Its runtime image then has no shell, package manager or debugging tools, because every extra package adds attack surface and vulnerabilities to patch.
-- A tool image keeps the full Ubuntu LTS image (Rule 19).
+- SHOULD move every image to a new Alpine stable release within 6 months of its release.
+- A service image MUST be reduced to the Alpine packages the service needs, installed with `apk` into an empty root filesystem (`rules/iac/implementation/container_workflow.md` Step 5). Its runtime image then has no shell, package manager or debugging tools, because every extra package adds attack surface and vulnerabilities to patch.
+- Build every binary statically or against musl, because Alpine has no glibc and a glibc binary does not start on it.
+- A tool image keeps the full Alpine image (Rule 19).
 - A build stage MAY start from another image, such as a language toolchain image, because only the built artefact leaves it (Rule 7).
 - Debug a running service container with the runtime's ephemeral debug container feature, not with tools baked into the image.
 
@@ -65,13 +66,13 @@ Every image MUST start from the latest Ubuntu LTS release, named by its version 
 
 IaC Rule 3 applies.
 
-- In a service image, name every base image, package and tool by its major and minor version, in every stage, such as `golang:1.23` or `curl=8.5.*`. MUST NOT add a patch version or a digest.
+- In a service image, name every base image, package and tool by its major and minor version, in every stage, such as `golang:1.23` or `curl~8.24`. MUST NOT add a patch version or a digest.
 - A package without semantic versions, such as `ca-certificates`, MAY follow its latest release.
 - Base images and tool images MAY use the latest release of each dependency.
 - Install application dependencies from the application's lock file.
 
 ```dockerfile
-FROM golang:1.23 AS build
+FROM ${BASE_REGISTRY}/library/golang:1.23 AS build
 ```
 
 ## Rule 7: Separate the build stage from the runtime stage
@@ -188,9 +189,24 @@ Every image MUST take a package from the distribution of its base image (Rule 5)
 
 ```dockerfile
 # The distribution has no package: build it from source in its own stage
-FROM ubuntu:26.04 AS build-libfoo
+FROM ${BASE_REGISTRY}/library/alpine:3.25 AS build-libfoo
 RUN make -C /src/libfoo install DESTDIR=/out
 
-FROM ubuntu:26.04
+FROM ${BASE_REGISTRY}/library/alpine:3.25
 COPY --from=build-libfoo /out/usr/local/ /usr/local/
+```
+
+## Rule 21: Make the base image registry configurable
+
+Every image definition MUST take the registry of its base images from a build argument named `BASE_REGISTRY`, with Docker Hub (`docker.io`) as the default. A team can then build through a mirror or a private proxy, such as one without internet access, without changing the manifest.
+
+- Declare `BASE_REGISTRY` before the first `FROM`, and prefix with it every base image that comes from Docker Hub, in every stage.
+- Name Docker Hub official images by their full path, `library/<name>`, so that a mirror resolves them.
+- An image from another registry, such as `ghcr.io`, keeps its full name. `scratch` takes no prefix.
+- MUST NOT put credentials in `BASE_REGISTRY` (Rule 1). Log in to the mirror before the build.
+
+```dockerfile
+ARG BASE_REGISTRY=docker.io
+FROM ${BASE_REGISTRY}/library/golang:1.23 AS build
+FROM ${BASE_REGISTRY}/library/alpine:3.25 AS full
 ```

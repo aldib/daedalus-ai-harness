@@ -45,7 +45,7 @@ scalar Uuid extends string;
 
 ## Rule 5: One namespace per bounded context
 
-- Each bounded context MUST have its own namespace and folder, such as `Example.Sales` in `sales/` (Data Rule 8).
+- Each bounded context MUST have its own namespace and folder, such as `Example.Sales` in `models/sales/` (Data Rule 8).
 - A context MUST reference only its own types and those of the shared kernel namespace `Example.Shared`.
 - Within a context, an entity property MUST reference another entity by type, such as `buyer: Party`. A reference to another context, and every reference in a command, MUST be a `Uuid` named `<role>Id`, such as `buyerId` (Data Rule 3).
 - Mark the ID of each entity with `@key`, such as `@key orderId: Uuid`. Components and value objects MUST NOT have a `@key` property (Data Rule 13).
@@ -70,8 +70,9 @@ scalar Uuid extends string;
 An attribute marked `?` in the design (Data Rule 6) MUST be an optional property. MUST NOT add `| null`, because leaving the property out states the absence. An array MUST NOT be optional. A required string MUST carry `@minLength(1)`.
 
 ```tsp
+@entity @extension("x-classification", "INTERNAL")
 model Party {
-  partyId: Uuid;
+  @key partyId: Uuid;
   @minLength(1) legalName: string;
   dateOfBirth?: Date;
   dateOfBirthMissingReason?: MissingReason;
@@ -143,7 +144,7 @@ model OrderLine { orderLineId: Uuid; quantity: int32; unitPrice: Money; }
 model Money { amount: Decimal; currencyCode: string; }
 ```
 
-The shared kernel declares the three decorators with `extern dec` and implements them in `shared/decorators.js`. Each implementation MUST set the `x-data-kind` extension to its `DataKind` value, so that the OpenAPI output carries it (`rules/data/design/openapi_rules.md` Rule 11).
+The shared kernel declares the three decorators with `extern dec` and implements them in `models/shared/decorators.js`. Each implementation MUST set the `x-data-kind` extension to its `DataKind` value, so that the OpenAPI output carries it (`rules/data/design/openapi_rules.md` Rule 11).
 
 ```js
 import { setExtension } from "@typespec/openapi";

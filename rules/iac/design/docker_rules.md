@@ -9,7 +9,7 @@ paths:
 
 # Docker Image Rules
 
-These rules apply to every image built with Docker: its `Dockerfile`, `.dockerignore`, build commands and the Compose files that run it. They apply `rules/iac/design/container_rules.md` to Docker. That file and `rules/iac/design/general_rules.md`, which it applies, win in any conflict. Its rules are not repeated here. "Container Rule n" refers to that file, and its service image and tool image kinds apply here too. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`.
+These rules apply to every image built with Docker: its `Dockerfile`, `.dockerignore`, build commands and the Compose files that run it. They apply `rules/iac/design/container_rules.md` to Docker. That file and `rules/iac/design/general_rules.md`, which it applies, win in any conflict. Its rules are not repeated here. "Container Rule n" refers to `rules/iac/design/container_rules.md`, and its service image and tool image kinds apply here too. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`.
 
 ## Rule 1: Build with BuildKit and a pinned Dockerfile syntax
 
@@ -40,11 +40,13 @@ docker buildx build --secret id=npmrc,src=$HOME/.npmrc .
 Container Rules 5 and 6 apply. In a service image, write each `FROM` with a major and minor tag and no digest. A tool image MAY use the latest tag. Name each stage with `AS`.
 
 ```dockerfile
-FROM ubuntu:26.04 AS full
+ARG BASE_REGISTRY=docker.io
+FROM ${BASE_REGISTRY}/library/alpine:3.25 AS full
 ```
 
-- Start the `full` stage of every image from the latest Ubuntu LTS release (Container Rule 5).
-- Start the `runtime` stage of a service image from `scratch`, with the root filesystem cut by Chisel (`rules/iac/implementation/container_workflow.md` Step 5).
+- Prefix every Docker Hub base image with `${BASE_REGISTRY}/`, declared with `ARG` before the first `FROM` (Container Rule 21).
+- Start the `full` stage of every image from the latest Alpine stable release (Container Rule 5).
+- Start the `runtime` stage of a service image from `scratch`, with the root filesystem installed by `apk` (`rules/iac/implementation/container_workflow.md` Step 5).
 - Let Dependabot or Renovate propose new major and minor tags as pull requests (IaC Rule 3).
 
 ## Rule 4: Use named multi-stage builds
@@ -53,18 +55,19 @@ Container Rule 7 applies to service images.
 
 - Copy the built artefact with `COPY --from=<stage>`, using the stage name, not its index.
 - Put tests in their own stage and run them with `--target test`, so that test files never reach the runtime stage.
-- Name the stages `build` for compiling, `full` for the application on Ubuntu LTS and, in a service image, `runtime` for the image reduced with Chisel.
+- Name the stages `build` for compiling, `full` for the application on Alpine, `rootfs` for the reduced root filesystem and, in a service image, `runtime` for the reduced image.
 - A tool image MAY be the `build` stage of a service image (Container Rule 19).
 
 ```dockerfile
-FROM golang:1.23 AS build
+ARG BASE_REGISTRY=docker.io
+FROM ${BASE_REGISTRY}/library/golang:1.23 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -o /out/order-api ./cmd/order-api
 
-FROM ubuntu:26.04 AS full
+FROM ${BASE_REGISTRY}/library/alpine:3.25 AS full
 COPY --from=build /out/order-api /app/order-api
 USER 10001:10001
 ENTRYPOINT ["/app/order-api"]
@@ -86,13 +89,11 @@ Use `COPY` to add files. Use `ADD` only to extract a local archive, or to fetch 
 
 Container Rule 17 applies. Update, install and clean in the same `RUN` step, or use a cache mount, which never enters a layer.
 
-- Install with `--no-install-recommends` for `apt-get`, or `--no-cache` for `apk`.
-- In a service image, pin each package to its major and minor version with a wildcard, such as `curl=8.5.*` (Container Rule 6).
+- Install with `apk add --no-cache`, which leaves no package index in the layer.
+- In a service image, pin each package to its major and minor version with the `~` operator, such as `curl~8.24` (Container Rule 6).
 
 ```dockerfile
-RUN apt-get update \
- && apt-get install -y --no-install-recommends curl=8.5.* ca-certificates \
- && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache curl~8.24 ca-certificates
 ```
 
 ## Rule 8: Allowlist the build context

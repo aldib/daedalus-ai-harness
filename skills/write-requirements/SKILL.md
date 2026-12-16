@@ -16,11 +16,12 @@ This skill applies the rules in the plugin's `rules/functional_requirements/desi
 
 Read these files in order. An earlier file wins over a later one.
 
-1. `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, for commands, queries and events.
-2. `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/design/general_rules.md`
-3. `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/design/gherkin_rules.md`
-4. `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/design/mermaid_usecase_rules.md`
-5. `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/implementation/general_workflow.md`
+1. `${CLAUDE_PLUGIN_ROOT}/rules/general_rules.md`, for MUST, SHOULD, MAY and the design principles of Rule 5.
+2. `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, for commands, queries and events.
+3. `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/design/general_rules.md`
+4. `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/design/gherkin_rules.md`
+5. `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/design/mermaid_usecase_rules.md`
+6. `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/implementation/general_workflow.md`
 
 ## Step 2: Follow the workflow
 

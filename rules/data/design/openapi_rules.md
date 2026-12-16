@@ -84,7 +84,7 @@ Weight:
   type: object
   required: [value, unit]
   properties:
-    value: { type: string, pattern: '^\d+(\.\d{1,3})?$', description: Rounded half-even. }
+    value: { type: string, pattern: '^[0-9]+([.][0-9]{1,3})?$', description: Rounded half-even. }
     unit: { $ref: "#/components/schemas/WeightUnit" }
 ```
 

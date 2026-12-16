@@ -14,10 +14,11 @@ This skill applies the rules in the plugin's `rules/data/` folder. Read the rule
 
 Read these files in order. An earlier file wins over a later one.
 
-1. `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, for identifiers, dates and money.
-2. `${CLAUDE_PLUGIN_ROOT}/rules/data/design/general_rules.md`
-3. `${CLAUDE_PLUGIN_ROOT}/rules/data/design/typespec_rules.md`
-4. `${CLAUDE_PLUGIN_ROOT}/rules/data/implementation/typespec_workflow.md`, for the steps to check the model and the API workflows to run after it.
+1. `${CLAUDE_PLUGIN_ROOT}/rules/general_rules.md`, for MUST, SHOULD, MAY and the design principles of Rule 5.
+2. `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, for identifiers, dates and money.
+3. `${CLAUDE_PLUGIN_ROOT}/rules/data/design/general_rules.md`
+4. `${CLAUDE_PLUGIN_ROOT}/rules/data/design/typespec_rules.md`
+5. `${CLAUDE_PLUGIN_ROOT}/rules/data/implementation/typespec_workflow.md`, for the steps to check the model and the API workflows to run after it.
 
 When you check generated output, also read the design file for its format in `${CLAUDE_PLUGIN_ROOT}/rules/data/design/`: `openapi_rules.md`, `graphql_rules.md` or `protobuf_rules.md`.
 

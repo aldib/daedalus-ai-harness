@@ -6,7 +6,7 @@
     {
       "name": "software-development-rules",
       "source": "./",
-      "description": "API and data design rules, with skills to apply, review and author them."
+      "description": "Rules for APIs, data models, architecture, functional requirements and infrastructure as code, with skills to apply, review and author them."
     }
   ]
 }
