@@ -1,12 +1,29 @@
 {
   "name": "agent-shared-rules",
   "description": "Shared design and implementation rules for Claude.",
-  "owner": { "name": "Alessandro Di Bella" },
+  "owner": {
+    "name": "Alessandro Di Bella"
+  },
   "plugins": [
     {
-      "name": "software-development-rules",
-      "source": "./",
-      "description": "Rules for APIs, data models, architecture, functional requirements and infrastructure as code, with skills to apply, review and author them."
+      "name": "solution-design",
+      "source": "./plugins/solution-design",
+      "description": "Rules and a skill for solution design: functional requirements in Gherkin and Mermaid, C4 architectures in FINOS CALM, decision records, and API contracts and data models in OpenAPI, GraphQL and protobuf."
+    },
+    {
+      "name": "containerisation-implementation",
+      "source": "./plugins/containerisation-implementation",
+      "description": "Rules and a skill for container-based workloads: image design, Dockerfiles, and the workflow that lints, scans, builds, reduces, signs and releases images."
+    },
+    {
+      "name": "continuous-integration",
+      "source": "./plugins/continuous-integration",
+      "description": "Rules and a skill for building and testing applications: Taskfile automation and the API workflows that lint, check breaking changes, scan and generate client SDKs and backend stubs."
+    },
+    {
+      "name": "rule-authoring",
+      "source": "./plugins/rule-authoring",
+      "description": "A skill and authoring rules for writing short, testable rule files and skills for Claude."
     }
   ]
 }

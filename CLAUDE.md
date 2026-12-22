@@ -4,37 +4,48 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Repository Overview
 
-This repository holds shared Markdown rule files and ships them as the Claude Code plugin `software-development-rules`. The repository is also its own marketplace, `agent-shared-rules`. Every change MUST follow the authoring rules below.
+This repository is the Claude Code marketplace `agent-shared-rules`. It ships shared Markdown rule files as four plugins under `plugins/`, each with one skill. Every change MUST follow the authoring rules below.
 
-- `rules/` holds the rules. Each file carries `paths:` frontmatter, so a project can also link it into `.claude/rules/`.
-- `skills/` holds the skills that load the rules: `design-api`, `implement-api`, `design-architecture`, `write-requirements`, `write-iac`, `review-against-rules` and `write-rule-file`. A skill MUST read rule files through `${CLAUDE_PLUGIN_ROOT}` and MUST NOT copy their content.
-- `evals/` holds one or more eval cases per skill, plus a case that no skill should load.
-- When you add or rename a rule file, update the tables and `paths:` of every skill that loads it, and add or update an eval case.
+| Plugin | Skill | Rules |
+|--------|-------|-------|
+| `plugins/solution-design` | `solution-design` | Functional requirements, C4 architecture in CALM, ADRs, API contracts and data models |
+| `plugins/containerisation-implementation` | `containerisation-implementation` | Container images, Docker and the image build workflow |
+| `plugins/continuous-integration` | `continuous-integration` | Taskfile automation and the API build and check workflows |
+| `plugins/rule-authoring` | `write-rule-file` | The authoring rules for rule files and skills |
+
+- Each plugin holds `.claude-plugin/plugin.json`, `rules/`, `skills/` and `evals/`. Each rule file carries `paths:` frontmatter, so a project can also link it into `.claude/rules/`.
+- A skill MUST read rule files through `${CLAUDE_PLUGIN_ROOT}` and MUST NOT copy their content.
+- A plugin can read only its own files. Refer to a file in another plugin as `<plugin>:<path>`, such as `solution-design:rules/api/design/general_rules.md`, and name that plugin's skill.
+- `rules/general_rules.md` and the IaC general rules are shared files. The IaC general rules are `rules/iac/design/general_rules.md` in `containerisation-implementation` and `rules/automation/design/general_rules.md` in `continuous-integration`. Each plugin that needs a shared file holds an identical copy. Change every copy in the same commit.
+- `evals/` in each plugin holds one or more eval cases for its skill, plus a case that the skill should not load.
+- When you add, move or rename a rule file, update the table and `paths:` of the skill that loads it, and add or update an eval case.
 
 | Task | Command |
 |------|---------|
-| Validate the plugin | `claude plugin validate .` |
-| Check paths, rule numbers, limits and evals | `python3 scripts/check_rules.py` |
-| Run every eval | `claude plugin eval .` |
-| Run one eval once | `claude plugin eval . --case <case-name> --runs 1` |
-| Install in another project | `/plugin marketplace add <repo>`, then `/plugin install software-development-rules@agent-shared-rules` |
+| Validate the marketplace | `claude plugin validate .` |
+| Validate one plugin | `claude plugin validate plugins/<plugin>` |
+| Check paths, rule numbers, limits, shared copies and evals | `python3 scripts/check_rules.py` |
+| Run every eval of one plugin | `claude plugin eval plugins/<plugin>` |
+| Run one eval once | `claude plugin eval plugins/<plugin> --case <case-name> --runs 1` |
+| Install in another project | `/plugin marketplace add <repo>`, then `/plugin install <plugin>@agent-shared-rules` |
 
 # Rule File Authoring Rules
 
 Every rule file and skill in this repository MUST follow the authoring rules, imported here:
 
-@skills/write-rule-file/authoring_rules.md
+@plugins/rule-authoring/skills/write-rule-file/authoring_rules.md
 
 # Folder Structure
 
-Rule files live at `rules/<artefact>/<phase>/<topic>_rules.md`. A file that sets the steps of a procedure is named `<topic>_workflow.md`, such as `rules/api/implementation/graphql_workflow.md`.
+Within a plugin, rule files live at `rules/<artefact>/<phase>/<topic>_rules.md`. A file that sets the steps of a procedure is named `<topic>_workflow.md`, such as `rules/api/implementation/graphql_workflow.md`.
 
 The first level under `rules/` names the type of artefact the rules apply to:
 
-- `api`: Application Programming Interfaces and their data models
-- `architecture`: Software architecture (C4, FINOS CALM, decision records)
-- `functional_requirements`: Functional requirements (BDD, Gherkin, Mermaid use case diagrams)
-- `iac`: Infrastructure as code (container images, Docker, Taskfile automation, image build workflow)
+- `api`: Application Programming Interfaces and their data models. The design phase is in `solution-design`, and the implementation phase in `continuous-integration`.
+- `architecture`: Software architecture (C4, FINOS CALM, decision records), in `solution-design`.
+- `functional_requirements`: Functional requirements (BDD, Gherkin, Mermaid use case diagrams), in `solution-design`.
+- `iac`: Infrastructure as code for container images, Docker and the image build workflow, in `containerisation-implementation`.
+- `automation`: Build and test automation with Task, in `continuous-integration`.
 
 The second level names the phase of the authoring process the rules apply to:
 
@@ -46,9 +57,9 @@ Each phase folder has one `general_rules.md` and one file per technology or form
 # Precedence Between Files
 
 - `rules/general_rules.md` is the root file. It defines MUST, SHOULD and MAY, the exception process and the order of precedence.
-- `rules/api/design/general_rules.md` owns the rules on UUIDs, ISO 8601, naming suffixes, money, errors and data modelling. Rules 1 to 16 cover the contract and Rules 17 to 37 the data model. Each API technology file has the same split, with its data model rules after its contract rules.
+- `solution-design:rules/api/design/general_rules.md` owns the rules on UUIDs, ISO 8601, naming suffixes, money, errors and data modelling. Rules 1 to 16 cover the contract, Rules 17 to 37 the data model and Rule 38 the notation of both. Each API technology file has the same split, with its data model rules after its contract rules.
 - Technology files apply a general file to one technology. The general file wins in any conflict.
 - The architecture and functional requirements files defer to `rules/api/design/general_rules.md` for commands, queries, events, bounded contexts and ownership.
-- In `rules/iac/`, `design/general_rules.md` wins over `container_rules.md` and `taskfile_rules.md`, and `container_rules.md` wins over `docker_rules.md`. The workflow never overrides a design file.
-- Each API style is designed in its own schema language and constructs, with no common modelling language (`rules/api/implementation/general_rules.md` Rule 3). Its data model meets the data model rules of the matching technology file.
+- The IaC general rules win over `container_rules.md` and `taskfile_rules.md`, and `container_rules.md` wins over `docker_rules.md`. The workflow never overrides a design file.
+- Each API style is designed in its own schema language and constructs, with no common modelling language (`solution-design:rules/api/design/general_rules.md` Rule 38). Its data model meets the data model rules of the matching technology file.
 - When you change a rule owned by a general file, check every file that refers to it (Rule 13).

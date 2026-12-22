@@ -1,0 +1,20 @@
+{
+  "name": "solution-design",
+  "description": "Rules and a skill for solution design: functional requirements in Gherkin and Mermaid, C4 architectures in FINOS CALM, decision records, and API contracts and data models in OpenAPI, GraphQL and protobuf.",
+  "license": "MPL-2.0",
+  "keywords": [
+    "solution-design",
+    "requirements",
+    "bdd",
+    "gherkin",
+    "architecture",
+    "c4",
+    "calm",
+    "adr",
+    "api-design",
+    "data-modelling",
+    "openapi",
+    "graphql",
+    "protobuf"
+  ]
+}

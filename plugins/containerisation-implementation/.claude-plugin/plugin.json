@@ -1,0 +1,13 @@
+{
+  "name": "containerisation-implementation",
+  "description": "Rules and a skill for container-based workloads: image design, Dockerfiles, and the workflow that lints, scans, builds, reduces, signs and releases images.",
+  "license": "MPL-2.0",
+  "keywords": [
+    "containers",
+    "docker",
+    "oci",
+    "dockerfile",
+    "image-security",
+    "infrastructure-as-code"
+  ]
+}

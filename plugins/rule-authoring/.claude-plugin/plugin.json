@@ -1,0 +1,11 @@
+{
+  "name": "rule-authoring",
+  "description": "A skill and authoring rules for writing short, testable rule files and skills for Claude.",
+  "license": "MPL-2.0",
+  "keywords": [
+    "rules",
+    "claude-md",
+    "skills",
+    "authoring"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "continuous-integration",
+  "description": "Rules and a skill for building and testing applications: Taskfile automation and the API workflows that lint, check breaking changes, scan and generate client SDKs and backend stubs.",
+  "license": "MPL-2.0",
+  "keywords": [
+    "continuous-integration",
+    "taskfile",
+    "build-automation",
+    "code-generation",
+    "openapi",
+    "graphql",
+    "protobuf"
+  ]
+}
