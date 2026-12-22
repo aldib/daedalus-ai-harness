@@ -1,8 +1,8 @@
 ---
 schema_version: "1.1"
 name: openapi-subscription-model
-description: model-data applies the data and OpenAPI data rules
-tags: [model-data, openapi]
+description: design-api applies the data model rules for OpenAPI
+tags: [design-api, openapi, data-model]
 max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

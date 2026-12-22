@@ -6,7 +6,7 @@ paths:
 
 # C4 Architecture Rules
 
-These rules apply to every software architecture description written in the C4 style, whatever tool draws it. Use them when you write, review or generate architecture diagrams and their descriptions. `rules/architecture/design/calm_rules.md` applies them to FINOS CALM, and `rules/architecture/design/adr_rules.md` sets the format of decision records. This file wins over both. Where the architecture describes APIs or data, `rules/api/design/general_rules.md` and `rules/data/design/general_rules.md` also apply and win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "API Rule n" refers to `rules/api/design/general_rules.md`, and "Data Rule n" to `rules/data/design/general_rules.md`.
+These rules apply to every software architecture description written in the C4 style, whatever tool draws it. Use them when you write, review or generate architecture diagrams and their descriptions. `rules/architecture/design/calm_rules.md` applies them to FINOS CALM, and `rules/architecture/design/adr_rules.md` sets the format of decision records. This file wins over both. Where the architecture describes APIs or data, `rules/api/design/general_rules.md` also applies and win in any conflict. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "API Rule n" refers to `rules/api/design/general_rules.md`.
 
 ## Rule 1: Use the C4 levels for their purpose
 
@@ -113,4 +113,4 @@ A relationship that carries commands or events MUST be marked asynchronous, and 
 
 ## Rule 18: Align containers with bounded contexts
 
-Each container MUST belong to one bounded context (Data Rule 8), stated in its description or properties. A data store MUST be written by one container only, the owner of its data (Data Rule 16). Other containers read it through that owner's API or events.
+Each container MUST belong to one bounded context (API Rule 24), stated in its description or properties. A data store MUST be written by one container only, the owner of its data (API Rule 32). Other containers read it through that owner's API or events.

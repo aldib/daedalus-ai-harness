@@ -54,7 +54,7 @@ Each scenario MUST cover one behaviour of one rule. If it needs a second action 
 
 ## Rule 7: Use the domain's language
 
-Use the terms of the bounded context's glossary (`rules/data/design/general_rules.md` Rule 9), with the same meaning every time. MUST NOT use code, table or class names, or technical terms that are not in the glossary.
+Use the terms of the bounded context's glossary (`rules/api/design/general_rules.md` Rule 25), with the same meaning every time. MUST NOT use code, table or class names, or technical terms that are not in the glossary.
 
 ## Rule 8: Give each scenario a title that states the behaviour
 

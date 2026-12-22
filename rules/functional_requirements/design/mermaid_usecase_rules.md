@@ -13,7 +13,7 @@ Use Mermaid 12.0.0 or later. The use case diagram is a beta feature, so its synt
 
 ## Rule 1: Draw one actor diagram and one use case diagram per actor
 
-Each diagram MUST start with `usecase-beta` and cover one bounded context (`rules/data/design/general_rules.md` Rule 8). Save the diagrams next to the context's features, in the folder that `rules/functional_requirements/implementation/general_workflow.md` Rule 1 sets.
+Each diagram MUST start with `usecase-beta` and cover one bounded context (`rules/api/design/general_rules.md` Rule 24). Save the diagrams next to the context's features, in the folder that `rules/functional_requirements/implementation/general_workflow.md` Rule 1 sets.
 
 - `actors.mmd` MUST show every actor of the context and the generalizations between actors. MUST NOT show a use case or a system boundary.
 - `use-cases-<actor>.mmd` MUST exist for each actor that starts a use case. It shows that actor, the use cases it starts, the include and extend links between them, and their supporting actors.

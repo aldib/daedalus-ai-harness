@@ -7,7 +7,7 @@ paths:
 
 # Protobuf Implementation Workflow
 
-These rules set the protobuf and gRPC steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning, pinning and privacy, and wins over this file. They apply when you build or change a gRPC or other protobuf API. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/protobuf_rules.md` and `rules/data/design/protobuf_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
+These rules set the protobuf and gRPC steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning, pinning and privacy, and wins over this file. They apply when you build or change a gRPC or other protobuf API. The design files win in any conflict: `rules/api/design/general_rules.md` and `rules/api/design/protobuf_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
 
 ```text
 proto/model/       # Step 1, messages and enums, including the shared kernel
@@ -19,7 +19,7 @@ gen/<language>/    # Steps 5 and 6, generated code
 
 ## Step 1: Write the protobuf data model
 
-Write the messages and enums in `proto/model/`, one package per bounded context, such as `proto/model/example/sales/v1/`, following `rules/data/design/protobuf_rules.md`. Use protobuf's own constructs where the design needs them, such as `oneof` for variants. Add a `buf.validate` rule to every field that the design constrains, including the patterns of `rules/api/design/general_rules.md` Rule 16.
+Write the messages and enums in `proto/model/`, one package per bounded context, such as `proto/model/example/sales/v1/`, following `rules/api/design/protobuf_rules.md`. Use protobuf's own constructs where the design needs them, such as `oneof` for variants. Add a `buf.validate` rule to every field that the design constrains, including the patterns of `rules/api/design/general_rules.md` Rule 16.
 
 ## Step 2: Write the services against the data model
 

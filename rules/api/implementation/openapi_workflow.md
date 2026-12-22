@@ -7,7 +7,7 @@ paths:
 
 # OpenAPI Implementation Workflow
 
-These rules set the OpenAPI steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning, pinning and privacy, and wins over this file. They apply when you build or change a REST API described in OpenAPI 3.1. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/openapi_rules.md` and `rules/data/design/openapi_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
+These rules set the OpenAPI steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning, pinning and privacy, and wins over this file. They apply when you build or change a REST API described in OpenAPI 3.1. The design files win in any conflict: `rules/api/design/general_rules.md` and `rules/api/design/openapi_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
 
 ```text
 openapi/model/shared.yaml       # Step 1, shared kernel
@@ -20,7 +20,7 @@ dist/openapi.yaml               # Step 2, generated bundle used by Steps 3 to 6
 
 ## Step 1: Write the OpenAPI data model
 
-Write the entities, components, value objects, commands and events as OpenAPI 3.1 schemas in `openapi/model/data-model.yaml`, and the shared kernel in `openapi/model/shared.yaml`, following `rules/data/design/openapi_rules.md`. Use OpenAPI's own constructs where the design needs them, such as `oneOf` with `discriminator` for variants.
+Write the entities, components, value objects, commands and events as OpenAPI 3.1 schemas in `openapi/model/data-model.yaml`, and the shared kernel in `openapi/model/shared.yaml`, following `rules/api/design/openapi_rules.md`. Use OpenAPI's own constructs where the design needs them, such as `oneOf` with `discriminator` for variants.
 
 ## Step 2: Write the API contract and bundle it
 
@@ -56,7 +56,7 @@ npx @redocly/cli bundle openapi/api/openapi.yaml -o dist/openapi.yaml
 # .spectral.yaml
 extends: ["spectral:oas", "@stoplight/spectral-owasp-ruleset"]
 rules:
-  schema-property-description:   # rules/data/design/openapi_rules.md Rule 13
+  schema-property-description:   # rules/api/design/openapi_rules.md Rule 24
     given: "$..properties[*]"
     then: { field: description, function: truthy }
 ```

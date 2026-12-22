@@ -13,7 +13,7 @@ paths:
 
 # API Implementation General Rules
 
-These rules apply to every API implementation workflow: `rules/api/implementation/graphql_workflow.md`, `rules/api/implementation/openapi_workflow.md` and `rules/api/implementation/protobuf_workflow.md`. Each workflow takes an API contract, written in the API style's own schema language, through checks and code generation to a client SDK and backend stubs, in the same six steps. This file owns the rules they share and wins over them. The design files in `rules/api/design/` and `rules/data/design/` win over this file. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`.
+These rules apply to every API implementation workflow: `rules/api/implementation/graphql_workflow.md`, `rules/api/implementation/openapi_workflow.md` and `rules/api/implementation/protobuf_workflow.md`. Each workflow takes an API contract, written in the API style's own schema language, through checks and code generation to a client SDK and backend stubs, in the same six steps. This file owns the rules they share and wins over them. The design files in `rules/api/design/` win over this file. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`.
 
 ## Rule 1: Take the target languages from the project
 
@@ -40,11 +40,11 @@ CI MUST run Step 4 after Steps 5 and 6, so the dependencies of generated code ar
 
 ## Rule 3: Design each API in its own constructs
 
-Each API serves one bounded context (`rules/data/design/general_rules.md` Rule 8). Write its data model and contract directly in the style's schema language, so that the contract can use the style's own features, such as OpenAPI `discriminator`, GraphQL interfaces and unions, or protobuf `oneof` and `buf.validate`.
+Each API serves one bounded context (`rules/api/design/general_rules.md` Rule 24). Write its data model and contract directly in the style's schema language, so that the contract can use the style's own features, such as OpenAPI `discriminator`, GraphQL interfaces and unions, or protobuf `oneof` and `buf.validate`.
 
 - Keep the data model, with entities, value objects, commands, events and `CommandAccepted`, apart from the operations, in the files each workflow names.
 - MUST NOT generate a contract or a data model from a common modelling language, such as TypeSpec, or from another style's contract, because the common subset loses each style's features.
-- Where one bounded context is exposed in two styles, write each contract on its own and check both against the same data design rules.
+- Where one bounded context is exposed in two styles, write each contract on its own and check both against the same data model rules.
 
 ## Rule 4: Never edit generated files
 

@@ -34,10 +34,9 @@ Nobody can break a MUST in one artefact. To allow it, change the rule in its fil
 When two files conflict, the earlier one wins:
 
 1. `rules/general_rules.md`.
-2. `rules/api/design/general_rules.md`, which owns identifiers, dates, money, naming suffixes, commands, queries, events and errors.
-3. `rules/data/design/general_rules.md`, which owns bounded contexts, ownership, and data modelling.
-4. The other `general_rules.md` files, then the technology files next to them.
-5. Implementation files. They never override a design file.
+2. `rules/api/design/general_rules.md`, which owns identifiers, dates, money, naming suffixes, commands, queries, events, errors, bounded contexts, ownership and data modelling.
+3. The other `general_rules.md` files, then the technology files next to them.
+4. Implementation files. They never override a design file.
 
 ## Rule 4: Fix a conflict at its source
 
@@ -45,7 +44,7 @@ When you find two rules that disagree, change the lower-ranked file so it points
 
 ## Rule 5: Apply the four design principles
 
-Every artefact MUST apply these four principles. The other files set how each one applies to their artefact, such as `rules/data/design/general_rules.md` Rules 7 and 20 for reusable schemas and inheritance.
+Every artefact MUST apply these four principles. The other files set how each one applies to their artefact, such as `rules/api/design/general_rules.md` Rules 23 and 36 for reusable schemas and inheritance.
 
 | Principle | Rule | Check |
 |-----------|------|-------|

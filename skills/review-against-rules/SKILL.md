@@ -19,9 +19,9 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/general_rules.md`. Also read `${CLAUDE_
 
 | Target | Rule files under `${CLAUDE_PLUGIN_ROOT}/rules/` |
 |--------|------------------|
-| OpenAPI file, `.spectral.yaml`, `oapi-codegen.yaml` | `api/implementation/general_rules.md`, `api/implementation/openapi_workflow.md`, `api/design/openapi_rules.md`, `data/design/general_rules.md`, `data/design/openapi_rules.md` |
-| `*.graphql`, `*.gql`, `codegen.ts`, `gqlgen.yml` | `api/implementation/general_rules.md`, `api/implementation/graphql_workflow.md`, `api/design/graphql_rules.md`, `data/design/general_rules.md`, `data/design/graphql_rules.md` |
-| `*.proto`, `buf.yaml`, `buf.gen.yaml` | `api/implementation/general_rules.md`, `api/implementation/protobuf_workflow.md`, `api/design/protobuf_rules.md`, `data/design/general_rules.md`, `data/design/protobuf_rules.md` |
+| OpenAPI file, `.spectral.yaml`, `oapi-codegen.yaml` | `api/implementation/general_rules.md`, `api/implementation/openapi_workflow.md`, `api/design/openapi_rules.md` |
+| `*.graphql`, `*.gql`, `codegen.ts`, `gqlgen.yml` | `api/implementation/general_rules.md`, `api/implementation/graphql_workflow.md`, `api/design/graphql_rules.md` |
+| `*.proto`, `buf.yaml`, `buf.gen.yaml` | `api/implementation/general_rules.md`, `api/implementation/protobuf_workflow.md`, `api/design/protobuf_rules.md` |
 | `*.architecture.json`, `*.pattern.json` | `architecture/design/general_rules.md`, `architecture/design/calm_rules.md` |
 | ADR (`decisions/*.md`, `adr/*.md`) | `architecture/design/general_rules.md`, `architecture/design/adr_rules.md` |
 | `*.feature`, `.gplintrc` | `functional_requirements/design/general_rules.md`, `functional_requirements/design/gherkin_rules.md`, `functional_requirements/implementation/general_workflow.md` |

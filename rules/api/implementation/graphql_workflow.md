@@ -7,7 +7,7 @@ paths:
 
 # GraphQL Implementation Workflow
 
-These rules set the GraphQL steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning and pinning, and wins over this file. They apply when you build or change a GraphQL API. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/graphql_rules.md` and `rules/data/design/graphql_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
+These rules set the GraphQL steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning and pinning, and wins over this file. They apply when you build or change a GraphQL API. The design files win in any conflict: `rules/api/design/general_rules.md` and `rules/api/design/graphql_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
 
 ```text
 schema/model/shared.graphql   # Step 1, shared kernel
@@ -19,7 +19,7 @@ schema/api/*.graphql          # Step 2, API contract
 
 ## Step 1: Write the GraphQL data model
 
-Write the types, interfaces, unions, enums, scalars and input types of the data model in `schema/model/`, following `rules/data/design/graphql_rules.md`. Use GraphQL's own constructs where the design needs them, such as an interface for shared fields and a union for variants.
+Write the types, interfaces, unions, enums, scalars and input types of the data model in `schema/model/`, following `rules/api/design/graphql_rules.md`. Use GraphQL's own constructs where the design needs them, such as an interface for shared fields and a union for variants.
 
 ## Step 2: Write the API contract against the data model
 
