@@ -25,6 +25,31 @@ In a Claude Code session:
 
 Both commands also exist for a terminal, as `claude plugin marketplace add …` and `claude plugin install …`.
 
+# Install in GitHub Copilot
+
+Copilot reads the same marketplace and plugin files. In a terminal, with GitHub Copilot CLI:
+
+```
+copilot plugin marketplace add aldib/ai-assisted-sdlc
+copilot plugin install solution-design@agent-shared-rules
+copilot plugin install containerisation-implementation@agent-shared-rules
+copilot plugin install continuous-integration@agent-shared-rules
+copilot plugin install rule-authoring@agent-shared-rules
+```
+
+In VS Code, use `/plugin marketplace add aldib/ai-assisted-sdlc` and `/plugin install <plugin>@agent-shared-rules` in Copilot Chat. The evals run only in Claude Code.
+
+# Use the rules without a plugin
+
+Each rule file also works as a path-scoped instruction file. Its `paths:` frontmatter is read by Claude Code and its `applyTo:` frontmatter by GitHub Copilot, with the same globs.
+
+- Claude Code: link the file into the project's `.claude/rules/`.
+- GitHub Copilot: link the file into `.github/instructions/`, with a name ending in `.instructions.md`, such as `openapi_rules.instructions.md`.
+
+A rule file refers to others by path, so link the files it names as well, such as `rules/general_rules.md`.
+
+# Other git hosts
+
 To install from another git host, use the full clone URL. The `owner/repo` shorthand always means GitHub.
 
 ```

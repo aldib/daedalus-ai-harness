@@ -5,6 +5,7 @@ paths:
   - "**/.dockerignore"
   - "**/docker-bake.hcl"
   - "**/{compose,docker-compose}*.{yaml,yml}"
+applyTo: "**/Dockerfile*,**/*.dockerfile,**/.dockerignore,**/docker-bake.hcl,**/compose*.yaml,**/compose*.yml,**/docker-compose*.yaml,**/docker-compose*.yml"
 ---
 
 # Docker Image Rules

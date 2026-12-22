@@ -8,6 +8,7 @@ paths:
   - "**/.gitleaks.toml"
   - "**/trivy.{yaml,yml}"
   - "**/.trivyignore*"
+applyTo: "**/Containerfile*,**/Dockerfile*,**/*.containerfile,**/*.dockerfile,**/.hadolint.yaml,**/.hadolint.yml,**/.gitleaks.toml,**/trivy.yaml,**/trivy.yml,**/.trivyignore*"
 ---
 
 # Container Image Build Workflow

@@ -13,6 +13,7 @@ paths:
   - "**/{compose,docker-compose}*.{yaml,yml}"
   - "**/Taskfile.yml"
   - "**/*.Taskfile.yml"
+applyTo: "**/*.proto,**/*.graphql,**/*.gql,**/*openapi*.yaml,**/*openapi*.yml,**/*openapi*.json,**/*.feature,**/*.mmd,**/*.mermaid,**/*.architecture.json,**/*.pattern.json,**/adr/*.md,**/decisions/*.md,**/Dockerfile*,**/Containerfile*,**/*.dockerfile,**/*.containerfile,**/.dockerignore,**/.containerignore,**/compose*.yaml,**/compose*.yml,**/docker-compose*.yaml,**/docker-compose*.yml,**/Taskfile.yml,**/*.Taskfile.yml"
 ---
 
 # General Rules for Every Rule File

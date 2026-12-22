@@ -3,6 +3,7 @@ paths:
   - "**/decisions/*.md"
   - "**/adr/*.md"
   - "**/.adr-dir"
+applyTo: "**/decisions/*.md,**/adr/*.md,**/.adr-dir"
 ---
 
 # Architecture Decision Record Rules

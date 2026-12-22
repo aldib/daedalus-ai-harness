@@ -6,6 +6,7 @@ paths:
   - "**/{compose,docker-compose}*.{yaml,yml}"
   - "**/Taskfile.yml"
   - "**/*.Taskfile.yml"
+applyTo: "**/Dockerfile*,**/Containerfile*,**/*.dockerfile,**/*.containerfile,**/.dockerignore,**/.containerignore,**/compose*.yaml,**/compose*.yml,**/docker-compose*.yaml,**/docker-compose*.yml,**/Taskfile.yml,**/*.Taskfile.yml"
 ---
 
 # Infrastructure as Code Design Rules

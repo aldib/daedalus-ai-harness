@@ -2,6 +2,7 @@
 paths:
   - "**/*.proto"
   - "**/buf.yaml"
+applyTo: "**/*.proto,**/buf.yaml"
 ---
 
 # Protobuf Rules

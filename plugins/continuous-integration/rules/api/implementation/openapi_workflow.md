@@ -3,6 +3,7 @@ paths:
   - "**/*openapi*.{yaml,yml,json}"
   - "**/.spectral.yaml"
   - "**/oapi-codegen.yaml"
+applyTo: "**/*openapi*.yaml,**/*openapi*.yml,**/*openapi*.json,**/.spectral.yaml,**/oapi-codegen.yaml"
 ---
 
 # OpenAPI Implementation Workflow

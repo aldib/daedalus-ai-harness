@@ -15,21 +15,21 @@ paths:
 
 # Design a solution
 
-This skill applies the rules in the plugin's `rules/` folder. Read the rule files each time instead of working from memory, because they change.
+This skill applies the rules in the plugin's `rules/` folder. Read the rule files each time instead of working from memory, because they change. Every rule file path in this skill is relative to this `SKILL.md`, so it works in Claude Code and GitHub Copilot alike.
 
 ## Step 1: Read the rules for each artefact
 
-Always read `${CLAUDE_PLUGIN_ROOT}/rules/general_rules.md` first. It defines MUST, SHOULD and MAY, and wins over every other file. Then read, in order, the files for each artefact you write or review. An earlier file wins over a later one.
+Always read `../../rules/general_rules.md` first. It defines MUST, SHOULD and MAY, and wins over every other file. Then read, in order, the files for each artefact you write or review. An earlier file wins over a later one.
 
 | Artefact | Rule files |
 |----------|------------|
-| Functional requirements, Gherkin features | `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/design/general_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/design/gherkin_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/implementation/general_workflow.md` |
-| Use case diagrams | `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/design/general_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/design/mermaid_usecase_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/functional_requirements/implementation/general_workflow.md` |
-| C4 architecture in CALM | `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/general_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/calm_rules.md` |
-| Architecture decision | `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/general_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/adr_rules.md` |
-| API contract or data model | `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md`, then `${CLAUDE_PLUGIN_ROOT}/rules/api/design/openapi_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/api/design/graphql_rules.md` or `${CLAUDE_PLUGIN_ROOT}/rules/api/design/protobuf_rules.md` |
+| Functional requirements, Gherkin features | `../../rules/api/design/general_rules.md`, `../../rules/functional_requirements/design/general_rules.md`, `../../rules/functional_requirements/design/gherkin_rules.md`, `../../rules/functional_requirements/implementation/general_workflow.md` |
+| Use case diagrams | `../../rules/functional_requirements/design/general_rules.md`, `../../rules/functional_requirements/design/mermaid_usecase_rules.md`, `../../rules/functional_requirements/implementation/general_workflow.md` |
+| C4 architecture in CALM | `../../rules/architecture/design/general_rules.md`, `../../rules/architecture/design/calm_rules.md` |
+| Architecture decision | `../../rules/architecture/design/general_rules.md`, `../../rules/architecture/design/adr_rules.md` |
+| API contract or data model | `../../rules/api/design/general_rules.md`, then `../../rules/api/design/openapi_rules.md`, `../../rules/api/design/graphql_rules.md` or `../../rules/api/design/protobuf_rules.md` |
 
-Also read `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md` whenever an architecture or a requirement carries commands, queries or events. In the API files, Rules 1 to 16 of the general file cover the contract, Rules 17 to 37 the data model and Rule 38 the notation of both. Each technology file lists its data model rules after its contract rules.
+Also read `../../rules/api/design/general_rules.md` whenever an architecture or a requirement carries commands, queries or events. In the API files, Rules 1 to 16 of the general file cover the contract, Rules 17 to 37 the data model and Rule 38 the notation of both. Each technology file lists its data model rules after its contract rules.
 
 ## Step 2: Apply the rules
 

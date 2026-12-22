@@ -6,6 +6,7 @@ paths:
   - "**/*.dockerfile"
   - "**/.containerignore"
   - "**/.dockerignore"
+applyTo: "**/Containerfile*,**/Dockerfile*,**/*.containerfile,**/*.dockerfile,**/.containerignore,**/.dockerignore"
 ---
 
 # Container Image Design Rules

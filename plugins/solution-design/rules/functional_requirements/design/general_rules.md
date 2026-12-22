@@ -2,6 +2,7 @@
 paths:
   - "**/*.feature"
   - "**/*.{mmd,mermaid}"
+applyTo: "**/*.feature,**/*.mmd,**/*.mermaid"
 ---
 
 # Functional Requirements Rules

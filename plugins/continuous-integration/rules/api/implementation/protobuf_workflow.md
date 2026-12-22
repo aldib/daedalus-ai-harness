@@ -3,6 +3,7 @@ paths:
   - "**/*.proto"
   - "**/buf.yaml"
   - "**/buf.gen.yaml"
+applyTo: "**/*.proto,**/buf.yaml,**/buf.gen.yaml"
 ---
 
 # Protobuf Implementation Workflow

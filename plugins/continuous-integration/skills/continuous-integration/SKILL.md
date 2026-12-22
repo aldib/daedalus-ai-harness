@@ -14,18 +14,18 @@ paths:
 
 # Build and test continuously
 
-This skill applies the rules in the plugin's `rules/` folder. Read the rule files each time instead of working from memory, because they change.
+This skill applies the rules in the plugin's `rules/` folder. Read the rule files each time instead of working from memory, because they change. Every rule file path in this skill is relative to this `SKILL.md`, so it works in Claude Code and GitHub Copilot alike.
 
 ## Step 1: Read the rules for each artefact
 
-Always read `${CLAUDE_PLUGIN_ROOT}/rules/general_rules.md` first. It defines MUST, SHOULD and MAY, and wins over every other file. Then read, in order, the files for each thing you write or review. An earlier file wins over a later one.
+Always read `../../rules/general_rules.md` first. It defines MUST, SHOULD and MAY, and wins over every other file. Then read, in order, the files for each thing you write or review. An earlier file wins over a later one.
 
 | You write | Rule files |
 |-----------|------------|
-| A `Taskfile.yml` or included Taskfile | `${CLAUDE_PLUGIN_ROOT}/rules/automation/design/general_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/automation/design/taskfile_rules.md` |
-| The build and checks of a REST API | `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/general_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/openapi_workflow.md` |
-| The build and checks of a GraphQL API | `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/general_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/graphql_workflow.md` |
-| The build and checks of a gRPC or protobuf API | `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/general_rules.md`, `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/protobuf_workflow.md` |
+| A `Taskfile.yml` or included Taskfile | `../../rules/automation/design/general_rules.md`, `../../rules/automation/design/taskfile_rules.md` |
+| The build and checks of a REST API | `../../rules/api/implementation/general_rules.md`, `../../rules/api/implementation/openapi_workflow.md` |
+| The build and checks of a GraphQL API | `../../rules/api/implementation/general_rules.md`, `../../rules/api/implementation/graphql_workflow.md` |
+| The build and checks of a gRPC or protobuf API | `../../rules/api/implementation/general_rules.md`, `../../rules/api/implementation/protobuf_workflow.md` |
 
 A reference in the form `<plugin>:<path>` points to a file in another plugin of the marketplace. Use that plugin's skill for it: `solution-design` for the API contract and data model of workflow Steps 1 and 2, and `containerisation-implementation` for image builds. If the plugin is not installed, say which rules you could not apply.
 

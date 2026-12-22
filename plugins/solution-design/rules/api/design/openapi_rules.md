@@ -1,6 +1,7 @@
 ---
 paths:
   - "**/*openapi*.{yaml,yml,json}"
+applyTo: "**/*openapi*.yaml,**/*openapi*.yml,**/*openapi*.json"
 ---
 
 # REST and OpenAPI Rules

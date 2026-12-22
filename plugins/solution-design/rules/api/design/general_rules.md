@@ -3,6 +3,7 @@ paths:
   - "**/*.proto"
   - "**/*.{graphql,gql}"
   - "**/*openapi*.{yaml,yml,json}"
+applyTo: "**/*.proto,**/*.graphql,**/*.gql,**/*openapi*.yaml,**/*openapi*.yml,**/*openapi*.json"
 ---
 
 # API Design General Principles

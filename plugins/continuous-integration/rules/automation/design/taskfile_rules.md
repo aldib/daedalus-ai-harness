@@ -2,6 +2,7 @@
 paths:
   - "**/Taskfile.yml"
   - "**/*.Taskfile.yml"
+applyTo: "**/Taskfile.yml,**/*.Taskfile.yml"
 ---
 
 # Taskfile Automation Rules

@@ -3,6 +3,7 @@ paths:
   - "**/*.{graphql,gql}"
   - "**/codegen.ts"
   - "**/gqlgen.yml"
+applyTo: "**/*.graphql,**/*.gql,**/codegen.ts,**/gqlgen.yml"
 ---
 
 # GraphQL Implementation Workflow

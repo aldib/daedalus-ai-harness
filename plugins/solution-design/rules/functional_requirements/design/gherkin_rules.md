@@ -1,6 +1,7 @@
 ---
 paths:
   - "**/*.feature"
+applyTo: "**/*.feature"
 ---
 
 # Gherkin BDD Rules

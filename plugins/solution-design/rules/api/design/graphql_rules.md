@@ -1,6 +1,7 @@
 ---
 paths:
   - "**/*.{graphql,gql}"
+applyTo: "**/*.graphql,**/*.gql"
 ---
 
 # GraphQL Schema Rules

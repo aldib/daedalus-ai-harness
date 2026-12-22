@@ -9,6 +9,7 @@ paths:
   - "**/gqlgen.yml"
   - "**/.spectral.yaml"
   - "**/oapi-codegen.yaml"
+applyTo: "**/*.graphql,**/*.gql,**/*openapi*.yaml,**/*openapi*.yml,**/*openapi*.json,**/*.proto,**/buf.yaml,**/buf.gen.yaml,**/codegen.ts,**/gqlgen.yml,**/.spectral.yaml,**/oapi-codegen.yaml"
 ---
 
 # API Implementation General Rules

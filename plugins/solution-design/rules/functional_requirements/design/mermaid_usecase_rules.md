@@ -3,6 +3,7 @@ paths:
   - "**/*.mmd"
   - "**/*.mermaid"
   - "**/*use-case*.md"
+applyTo: "**/*.mmd,**/*.mermaid,**/*use-case*.md"
 ---
 
 # Mermaid Use Case Diagram Rules

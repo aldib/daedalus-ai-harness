@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Repository Overview
 
-This repository is the Claude Code marketplace `agent-shared-rules`. It ships shared Markdown rule files as four plugins under `plugins/`, each with one skill. Every change MUST follow the authoring rules below.
+This repository is the marketplace `agent-shared-rules`, for Claude Code and GitHub Copilot. It ships shared Markdown rule files as four plugins under `plugins/`, each with one skill. Every change MUST follow the authoring rules below.
 
 | Plugin | Skill | Rules |
 |--------|-------|-------|
@@ -13,21 +13,39 @@ This repository is the Claude Code marketplace `agent-shared-rules`. It ships sh
 | `plugins/continuous-integration` | `continuous-integration` | Taskfile automation and the API build and check workflows |
 | `plugins/rule-authoring` | `write-rule-file` | The authoring rules for rule files and skills |
 
-- Each plugin holds `.claude-plugin/plugin.json`, `rules/`, `skills/` and `evals/`. Each rule file carries `paths:` frontmatter, so a project can also link it into `.claude/rules/`.
-- A skill MUST read rule files through `${CLAUDE_PLUGIN_ROOT}` and MUST NOT copy their content.
+- Each plugin holds `.claude-plugin/plugin.json`, `rules/`, `skills/` and `evals/`.
+- A skill MUST name each rule file by its path and MUST NOT copy its content.
 - A plugin can read only its own files. Refer to a file in another plugin as `<plugin>:<path>`, such as `solution-design:rules/api/design/general_rules.md`, and name that plugin's skill.
 - `rules/general_rules.md` and the IaC general rules are shared files. The IaC general rules are `rules/iac/design/general_rules.md` in `containerisation-implementation` and `rules/automation/design/general_rules.md` in `continuous-integration`. Each plugin that needs a shared file holds an identical copy. Change every copy in the same commit.
 - `evals/` in each plugin holds one or more eval cases for its skill, plus a case that the skill should not load.
 - When you add, move or rename a rule file, update the table and `paths:` of the skill that loads it, and add or update an eval case.
+- `AGENTS.md` points other agents, such as GitHub Copilot, to this file and the authoring rules. Keep it in step when either moves.
 
 | Task | Command |
 |------|---------|
 | Validate the marketplace | `claude plugin validate .` |
 | Validate one plugin | `claude plugin validate plugins/<plugin>` |
-| Check paths, rule numbers, limits, shared copies and evals | `python3 scripts/check_rules.py` |
+| Check paths, rule numbers, limits, `applyTo:`, shared copies and evals | `python3 scripts/check_rules.py` |
+| Write `applyTo:` from `paths:` in every rule file | `python3 scripts/sync_apply_to.py` |
 | Run every eval of one plugin | `claude plugin eval plugins/<plugin>` |
 | Run one eval once | `claude plugin eval plugins/<plugin> --case <case-name> --runs 1` |
-| Install in another project | `/plugin marketplace add <repo>`, then `/plugin install <plugin>@agent-shared-rules` |
+| Install in Claude Code | `/plugin marketplace add <repo>`, then `/plugin install <plugin>@agent-shared-rules` |
+| Install in GitHub Copilot CLI | `copilot plugin marketplace add <repo>`, then `copilot plugin install <plugin>@agent-shared-rules` |
+
+# Portability Between Claude Code and GitHub Copilot
+
+Every plugin SHOULD work unchanged in both Claude Code and GitHub Copilot, as authoring Rule 14 sets out. In this repository:
+
+- Edit only `paths:` in a rule file, then run `python3 scripts/sync_apply_to.py` to write `applyTo:`. A project can then link the file into `.claude/rules/` or, named `<name>.instructions.md`, into `.github/instructions/`.
+- `python3 scripts/check_rules.py` checks that every relative path exists, that no skill uses `${CLAUDE_PLUGIN_ROOT}` and that `applyTo:` matches `paths:`.
+- Record each gap and its reason under Known gaps below.
+
+## Known gaps
+
+| Gap | Reason |
+|-----|--------|
+| Evals run only in Claude Code | `claude plugin eval` has no Copilot equivalent |
+| `CLAUDE.md` imports the authoring rules with `@` | It is a repository file, not shipped in a plugin. `AGENTS.md` names the file for Copilot instead |
 
 # Rule File Authoring Rules
 

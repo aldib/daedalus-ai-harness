@@ -16,6 +16,13 @@ errors = []
 # Each entry lists the paths one shared file has in the plugins that hold it.
 SHARED = [["rules/general_rules.md"], ["rules/iac/design/general_rules.md", "rules/automation/design/general_rules.md"]]
 
+def expand(glob):
+    """Expand {a,b} alternatives, because GitHub Copilot's applyTo has no braces."""
+    m = re.search(r"\{([^{}]*)\}", glob)
+    if not m:
+        return [glob]
+    return [g for alt in m.group(1).split(",") for g in expand(glob[:m.start()] + alt + glob[m.end():])]
+
 def err(path, msg):
     errors.append(f"{path.relative_to(root)}: {msg}")
 
@@ -56,6 +63,14 @@ for pl in plugins:
             err(f, f"{n} lines, over the 500-line limit (authoring Rule 7)")
         if not text.startswith("---\npaths:"):
             err(f, "missing `paths:` frontmatter (authoring Rule 9)")
+        else:
+            fm = text.split("---", 2)[1]
+            globs = re.findall(r'^  - "([^"]+)"', fm, re.M)
+            m = re.search(r'^applyTo: "([^"]*)"$', fm, re.M)
+            if not m:
+                err(f, "missing `applyTo:` frontmatter for GitHub Copilot")
+            elif m.group(1).split(",") != [g for x in globs for g in expand(x)]:
+                err(f, "`applyTo:` does not match `paths:`; run scripts/sync_apply_to.py")
         if not re.search(r"^## (Rule|Step) ", text, re.M) and "# Workflow" not in text:
             err(f, "no numbered rules or steps")
         for i, line in enumerate(text.splitlines(), 1):
@@ -70,8 +85,11 @@ for pl in plugins:
             if not (plugins_dir / target[0] / target[1]).exists():
                 hint = "" if prefix else " (prefix a file in another plugin with `<plugin>:`)"
                 err(f, f"refers to missing file {target[0]}:{target[1]}{hint}")
-        for p in set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_/.\-]+\.md)", text)):
-            if not (proot / p).exists():
+        # A skill names files by paths relative to itself, which Claude Code and GitHub Copilot both resolve.
+        if f.name == "SKILL.md" and "${CLAUDE_PLUGIN_ROOT}" in text:
+            err(f, "uses ${CLAUDE_PLUGIN_ROOT}; use a path relative to the file, such as ../../rules/general_rules.md")
+        for p in set(re.findall(r"`((?:\.\./)+[A-Za-z0-9_/.\-]+\.md)`", text)) if f.name == "SKILL.md" else ():
+            if not (f.parent / p).resolve().exists():
                 err(f, f"refers to missing file {p}")
         # 2. `path` Rule N must exist in that file.
         for prefix, p, n in re.findall(r"`?" + PLUGIN + r"(rules/[A-Za-z0-9_/.\-]+\.md)`?,? (?:[A-Za-z ]{0,20})?Rule (\d+)", text):
@@ -140,7 +158,7 @@ listed = {p["source"] for p in json.loads((root / ".claude-plugin" / "marketplac
 for pl in plugins:
     if f"./plugins/{pl}" not in listed:
         err(root / ".claude-plugin" / "marketplace.json", f"does not list plugins/{pl}")
-for f in [root / "CLAUDE.md", root / "README.md"]:
+for f in [root / "CLAUDE.md", root / "README.md", root / "AGENTS.md"]:
     for p in set(re.findall(r"`(plugins/[A-Za-z0-9_/.\-]+\.md)`", f.read_text())) | set(re.findall(r"@(plugins/[A-Za-z0-9_/.\-]+\.md)", f.read_text())):
         if not (root / p).exists():
             err(f, f"refers to missing file {p}")

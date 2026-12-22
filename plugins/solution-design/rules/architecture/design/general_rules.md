@@ -2,6 +2,7 @@
 paths:
   - "**/*.architecture.json"
   - "**/docs/architecture/**"
+applyTo: "**/*.architecture.json,**/docs/architecture/**"
 ---
 
 # C4 Architecture Rules

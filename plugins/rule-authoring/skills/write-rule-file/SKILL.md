@@ -1,6 +1,6 @@
 ---
 name: write-rule-file
-description: Write, review or revise a rule file or skill for Claude, such as CLAUDE.md, a .claude/rules file or a SKILL.md, so that it is short, testable and reliably followed.
+description: Write, review or revise a rule file, skill or plugin for Claude Code or GitHub Copilot, such as CLAUDE.md, a .claude/rules file or a SKILL.md, so that it is short, testable and reliably followed.
 ---
 
 # Write a rule file

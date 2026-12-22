@@ -1,6 +1,6 @@
 # Rule File Authoring Rules
 
-These rules apply to every rule file or skill written for Claude, such as `CLAUDE.md`, a file of project rules or a `SKILL.md`. They keep rule files short, clear and reliably followed. MUST, SHOULD and MUST NOT carry their usual meaning.
+These rules apply to every rule file or skill written for Claude Code or GitHub Copilot, such as `CLAUDE.md`, a file of project rules or a `SKILL.md`. They keep rule files short, clear and reliably followed. MUST, SHOULD and MUST NOT carry their usual meaning.
 
 ## Rule 1: Give each file one topic
 
@@ -117,3 +117,23 @@ A rule is only good if Claude follows it.
 - Review the file regularly. Remove rules that are obsolete or no longer matter.
 - When Claude makes the same mistake twice, add or sharpen a rule. When a rule never changes the result, remove it.
 - When a rule changes, update every file that refers to it.
+
+## Rule 14: Make plugins portable between Claude Code and GitHub Copilot
+
+A plugin or skill SHOULD work unchanged in both Claude Code and GitHub Copilot, so that a user gets the same rules in either tool. Break this only where one tool cannot support a need, and record the gap and its reason in the project file.
+
+- Use only the files both tools read: `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json` and `skills/<name>/SKILL.md`. MUST NOT add a second manifest, such as `.github/plugin/plugin.json`, because the two would drift.
+- Give every `SKILL.md` a `name` equal to its folder name and a `description`. Copilot skips a skill whose `name` is invalid without an error.
+- Name each file a skill reads by its path relative to the `SKILL.md`, such as `../../rules/general_rules.md`. MUST NOT use `${CLAUDE_PLUGIN_ROOT}` in a skill, because Copilot does not expand it there.
+- Give a path-scoped rule file both `paths:` for Claude Code and the same globs as `applyTo:` for Copilot. Write `applyTo:` as comma-separated globs without braces.
+- Use a feature of one tool only when the other can ignore it and the plugin still works, such as `allowed-tools` in a `SKILL.md`.
+- Keep every instruction in Markdown that both tools read as text. MUST NOT rely on an `@` import, which only Claude Code expands, in a file a plugin ships.
+- After a change to a manifest or a skill's layout, install the plugin in both tools and check that the skill loads (Rule 12).
+
+```yaml
+---
+paths:
+  - "**/*.{yaml,yml}"
+applyTo: "**/*.yaml,**/*.yml"
+---
+```

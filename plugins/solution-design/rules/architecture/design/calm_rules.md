@@ -2,6 +2,7 @@
 paths:
   - "**/*.architecture.json"
   - "**/*.pattern.json"
+applyTo: "**/*.architecture.json,**/*.pattern.json"
 ---
 
 # CALM Architecture Rules

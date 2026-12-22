@@ -4,6 +4,7 @@ paths:
   - "**/*.{mmd,mermaid}"
   - "**/*use-case*.md"
   - "**/.gplintrc"
+applyTo: "**/*.feature,**/*.mmd,**/*.mermaid,**/*use-case*.md,**/.gplintrc"
 ---
 
 # Functional Requirements Workflow
