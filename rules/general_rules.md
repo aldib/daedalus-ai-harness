@@ -1,13 +1,11 @@
 ---
 paths:
-  - "**/*.tsp"
-  - "**/tspconfig.yaml"
   - "**/*.proto"
   - "**/*.{graphql,gql}"
   - "**/*openapi*.{yaml,yml,json}"
   - "**/*.feature"
   - "**/*.{mmd,mermaid}"
-  - "**/*.dsl"
+  - "**/*.{architecture,pattern}.json"
   - "**/{adr,decisions}/*.md"
   - "**/{Dockerfile,Containerfile}*"
   - "**/*.{dockerfile,containerfile}"

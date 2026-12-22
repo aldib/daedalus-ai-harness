@@ -32,7 +32,7 @@ Rule files live at `rules/<artefact>/<phase>/<topic>_rules.md`. A file that sets
 The first level under `rules/` names the type of artefact the rules apply to:
 
 - `api`: Application Programming Interfaces
-- `architecture`: Software architecture (C4, Structurizr, decision records)
+- `architecture`: Software architecture (C4, FINOS CALM, decision records)
 - `data`: Data models
 - `functional_requirements`: Functional requirements (BDD, Gherkin, Mermaid use case diagrams)
 - `iac`: Infrastructure as code (container images, Docker, Taskfile automation, image build workflow)
@@ -42,7 +42,7 @@ The second level names the phase of the authoring process the rules apply to:
 - `design`: Design and modelling principles, guidelines, conventions and standards
 - `implementation`: Technology stacks, commands, libraries, and implementation workflows
 
-Each phase folder has one `general_rules.md` and one file per technology or format, such as `openapi_rules.md`, `typespec_rules.md` or `adr_rules.md`. The data design files for OpenAPI, GraphQL and protobuf share their rule numbers.
+Each phase folder has one `general_rules.md` and one file per technology or format, such as `openapi_rules.md`, `protobuf_rules.md` or `adr_rules.md`. The data design files for OpenAPI, GraphQL and protobuf share their rule numbers.
 
 # Precedence Between Files
 
@@ -52,5 +52,5 @@ Each phase folder has one `general_rules.md` and one file per technology or form
 - The architecture and functional requirements files defer to `rules/api/design/general_rules.md` for commands, queries and events, and to `rules/data/design/general_rules.md` for bounded contexts and ownership.
 - `rules/data/design/general_rules.md` defers to `rules/api/design/general_rules.md` for identifiers, dates and money.
 - In `rules/iac/`, `design/general_rules.md` wins over `container_rules.md` and `taskfile_rules.md`, and `container_rules.md` wins over `docker_rules.md`. The workflow never overrides a design file.
-- All data models are written in TypeSpec (`rules/data/design/typespec_rules.md`). The generated OpenAPI, GraphQL and protobuf files must meet the matching data design technology files.
+- Each API style is designed in its own schema language and constructs, with no common modelling language (`rules/api/implementation/general_rules.md` Rule 3). Its data model meets the matching data design technology file.
 - When you change a rule owned by a general file, check every file that refers to it (Rule 13).

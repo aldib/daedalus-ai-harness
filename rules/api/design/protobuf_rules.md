@@ -94,7 +94,7 @@ message UpdateOrderDetailsCommand {
 
 ## Rule 8: Dates and times are validated strings
 
-MUST NOT use `google.protobuf.Timestamp`, `google.protobuf.Duration` or `google.type.Date` across the API boundary, because they carry no offset. MUST use `string` fields with the `buf.validate` pattern from `rules/data/design/typespec_rules.md` Rule 4, which covers `Date`, `DateTime` and `Duration`. The emitter does not write these patterns, so add them by hand to each field.
+MUST NOT use `google.protobuf.Timestamp`, `google.protobuf.Duration` or `google.type.Date` across the API boundary, because they carry no offset. MUST use `string` fields with the `buf.validate` pattern from `rules/api/design/general_rules.md` Rule 16, which covers `Date`, `DateTime` and `Duration`. Add the pattern to each field.
 
 ```proto
 string placed_at = 3 [(buf.validate.field).string.pattern =

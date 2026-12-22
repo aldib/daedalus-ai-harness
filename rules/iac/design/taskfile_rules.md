@@ -118,8 +118,8 @@ preconditions:
 
 ## Rule 13: Keep commands short and portable
 
-- Keep each command to one line. Move a task's logic into a script under `scripts/` when it needs more than 20 commands, and write the script for both bash and PowerShell (Rule 17).
-- Write one-line commands that Task's built-in shell runs on Linux, macOS and Windows, so that they need no second form.
+- Keep each command to one line. Split a task that needs more than 20 commands into internal tasks, called in order (Rule 12).
+- Write every command for Task's built-in shell and core utilities, so that it runs on Linux, macOS and Windows (Rule 17).
 - Pass extra arguments with `{{.CLI_ARGS}}`, such as `task test -- -run TestOrder`.
 
 ## Rule 14: Confirm destructive tasks
@@ -151,29 +151,27 @@ Expose each step of an implementation workflow as its own task, so that develope
 - Validate every Taskfile against `https://taskfile.dev/schema.json` in CI.
 - Run `task --dry <name>` after a change, to check the commands a task would run without running them.
 
-## Rule 17: Run scripts in bash or PowerShell, chosen by the OS
+## Rule 17: Write portable scripts for Task's built-in shell and core utilities
 
-Every task MUST run on Linux, macOS and Windows, choosing the shell from the OS it runs on, without asking the user.
+Every task MUST run unchanged on Linux, macOS and Windows. Task runs every command in its built-in POSIX shell interpreter, `mvdan.cc/sh`, and provides core utilities, such as `cp`, `mkdir`, `rm` and `tar`, from `charm.land/turtle`. A script that uses only these runs the same on every OS, with no second form.
 
-- Write every script in two forms with the same name and behaviour: `scripts/<name>.sh` for bash and `scripts/<name>.ps1` for PowerShell 7 (`pwsh`).
-- Select the form with `platforms` on each command, which Task matches against the OS it runs on: `[linux, darwin]` for bash, `[windows]` for PowerShell.
+- Write every command in POSIX `sh` syntax. MUST NOT use bash-only syntax, such as `[[ ]]`, arrays or `<(...)`.
+- Use only Task's built-in shell commands and core utilities, plus the project's own tools, such as `docker` or `trivy`, each checked by a precondition (Rule 10).
+- SHOULD NOT call `bash`, `sh`, `pwsh` or a script file, because their presence and version differ between operating systems.
+- Set `coreutils: turtle` in the repository's `.taskrc.yml`, so that Linux and macOS use the same core utilities as Windows instead of the system ones.
 - Where only a value differs between operating systems, select it with the `OS` template function, such as `{{if eq OS "windows"}}.exe{{end}}`.
-- Make both forms fail fast (Rule 4). Start bash scripts with `set -euo pipefail`. Start PowerShell scripts with `$ErrorActionPreference = 'Stop'` and `$PSNativeCommandUseErrorActionPreference = $true`.
-- Lint bash scripts with `shellcheck` and PowerShell scripts with PSScriptAnalyzer (`Invoke-ScriptAnalyzer`), and fail on a warning.
 
 ```yaml
 build:
   desc: Build the order-api image
   cmds:
-    - cmd: bash scripts/build-image.sh {{.CLI_ARGS}}
-      platforms: [linux, darwin]
-    - cmd: pwsh -NoProfile -File scripts/build-image.ps1 {{.CLI_ARGS}}
-      platforms: [windows]
+    - mkdir -p dist
+    - docker buildx build --metadata-file dist/order-api.build.json {{.CLI_ARGS}} order-api
 ```
 
 ## Rule 18: Describe each task in plain words, without listing tools
 
-- A task's `desc` and `summary` MUST NOT name the tools the task runs, such as `docker`, `shellcheck`, `pwsh` or `cosign`.
+- A task's `desc` and `summary` MUST NOT name the tools the task runs, such as `docker`, `trivy` or `cosign`.
 - Each `desc` MUST say what the task does in one clear, concise sentence, in the imperative, of no more than 80 characters.
 - A `summary` MUST be concise. Keep it to a few short sentences on inputs and side effects.
 

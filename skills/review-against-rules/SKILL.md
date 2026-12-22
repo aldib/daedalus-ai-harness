@@ -1,6 +1,6 @@
 ---
 name: review-against-rules
-description: Review an API contract, data model, TypeSpec file, architecture model, ADR, Gherkin feature, Dockerfile, Taskfile or diff against the shared design rules, and report every rule it breaks with the rule file and rule number. Use when asked to review, audit or check a schema, spec or model for compliance.
+description: Review an API contract, data model, architecture model, ADR, Gherkin feature, Dockerfile, Taskfile or diff against the shared design rules, and report every rule it breaks with the rule file and rule number. Use when asked to review, audit or check a schema, spec or model for compliance.
 argument-hint: "[path, glob or 'diff']"
 allowed-tools: Read Grep Glob
 ---
@@ -19,18 +19,17 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/general_rules.md`. Also read `${CLAUDE_
 
 | Target | Rule files under `${CLAUDE_PLUGIN_ROOT}/rules/` |
 |--------|------------------|
-| `*.tsp`, `tspconfig.yaml` | `data/design/general_rules.md`, `data/design/typespec_rules.md`, `data/implementation/typespec_workflow.md` |
 | OpenAPI file, `.spectral.yaml`, `oapi-codegen.yaml` | `api/implementation/general_rules.md`, `api/implementation/openapi_workflow.md`, `api/design/openapi_rules.md`, `data/design/general_rules.md`, `data/design/openapi_rules.md` |
 | `*.graphql`, `*.gql`, `codegen.ts`, `gqlgen.yml` | `api/implementation/general_rules.md`, `api/implementation/graphql_workflow.md`, `api/design/graphql_rules.md`, `data/design/general_rules.md`, `data/design/graphql_rules.md` |
 | `*.proto`, `buf.yaml`, `buf.gen.yaml` | `api/implementation/general_rules.md`, `api/implementation/protobuf_workflow.md`, `api/design/protobuf_rules.md`, `data/design/general_rules.md`, `data/design/protobuf_rules.md` |
-| `*.dsl` | `architecture/design/general_rules.md`, `architecture/design/structurizr_rules.md` |
+| `*.architecture.json`, `*.pattern.json` | `architecture/design/general_rules.md`, `architecture/design/calm_rules.md` |
 | ADR (`decisions/*.md`, `adr/*.md`) | `architecture/design/general_rules.md`, `architecture/design/adr_rules.md` |
 | `*.feature`, `.gplintrc` | `functional_requirements/design/general_rules.md`, `functional_requirements/design/gherkin_rules.md`, `functional_requirements/implementation/general_workflow.md` |
 | `*.mmd` use case diagram | `functional_requirements/design/general_rules.md`, `functional_requirements/design/mermaid_usecase_rules.md`, `functional_requirements/implementation/general_workflow.md` |
 | `Dockerfile`, `Containerfile`, `.dockerignore`, Compose file | `iac/design/general_rules.md`, `iac/design/container_rules.md`, `iac/design/docker_rules.md`, `iac/implementation/container_workflow.md` |
 | `Taskfile.yml`, `*.Taskfile.yml` | `iac/design/general_rules.md`, `iac/design/taskfile_rules.md`, plus `iac/implementation/container_workflow.md` when it builds images |
 
-A hand-written OpenAPI, GraphQL or protobuf data model breaks `data/design/typespec_rules.md` Rule 1. Report it once per file.
+A contract or data model generated from TypeSpec or another common modelling language breaks `api/implementation/general_rules.md` Rule 3. Report it once per API.
 
 ## Step 3: Check every numbered rule
 

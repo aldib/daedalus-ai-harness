@@ -1,11 +1,10 @@
 {
   "name": "software-development-rules",
-  "description": "Rules and skills for designing APIs (OpenAPI, GraphQL, protobuf), data models (TypeSpec), architectures, functional requirements and infrastructure as code (Docker, Taskfile), reviewing work against them, and writing new rule files.",
+  "description": "Rules and skills for designing APIs (OpenAPI, GraphQL, protobuf), data models, architectures, functional requirements and infrastructure as code (Docker, Taskfile), reviewing work against them, and writing new rule files.",
   "license": "MPL-2.0",
   "keywords": [
     "api-design",
     "data-modelling",
-    "typespec",
     "openapi",
     "graphql",
     "protobuf",

@@ -68,6 +68,7 @@ IaC Rule 3 applies.
 
 - In a service image, name every base image, package and tool by its major and minor version, in every stage, such as `golang:1.23` or `curl~8.24`. MUST NOT add a patch version or a digest.
 - A package without semantic versions, such as `ca-certificates`, MAY follow its latest release.
+- A release file (Rule 20) MUST name the full release tag, such as `v2.3.1`, because a download URL takes no version range. Use the latest patch release of the requested major and minor version.
 - Base images and tool images MAY use the latest release of each dependency.
 - Install application dependencies from the application's lock file.
 
@@ -179,21 +180,32 @@ WORKDIR /workspace
 CMD ["/bin/bash"]
 ```
 
-## Rule 20: Prefer the base image's distribution packages
+## Rule 20: Install each package from the first source that has the requested version
 
-Every image MUST take a package from the distribution of its base image (Rule 5) before any other source, unless the user specifies otherwise. Distribution packages get security patches from one source.
+Unless the user names another source, every image MUST take each package or tool from the first source in this order that offers the requested major and minor version (Rule 6). With no version requested, the distribution's version counts as a match.
 
-- If the distribution has the package, install it with its package manager, pinned by major and minor version (Rule 6).
-- If the distribution does not have the package, MUST ask the user, before writing the manifest, whether to build it from source in a multi-stage build or import it from an external image.
-- MUST NOT fetch a package from an unnamed URL or a third-party repository without that approval.
+| Priority | Source | How |
+|----------|--------|-----|
+| 1 | Distribution of the base image (Rule 5) | Its package manager, pinned by major and minor version |
+| 2 | Release file on the project's GitHub releases page | Download it and check its published checksum in the same step |
+| 3 | Source code | Build it in its own stage and copy only the result (Rule 7) |
+
+- Distribution packages come first, because they get security patches from one source and the vulnerability scanner tracks them.
+- Take a release file built statically or for musl (Rule 5), for each target platform (Rule 18).
+- MUST NOT fetch a package from any other URL or third-party repository without the user's approval.
 
 ```dockerfile
-# The distribution has no package: build it from source in its own stage
-FROM ${BASE_REGISTRY}/library/alpine:3.25 AS build-libfoo
-RUN make -C /src/libfoo install DESTDIR=/out
-
-FROM ${BASE_REGISTRY}/library/alpine:3.25
-COPY --from=build-libfoo /out/usr/local/ /usr/local/
+# Alpine has no orderctl 2.3: use the GitHub release file
+ARG TARGETARCH
+RUN <<EOF
+set -eu
+base=https://github.com/example/orderctl/releases/download/v2.3.1
+file=orderctl_linux_${TARGETARCH}.tar.gz
+wget -q "$base/$file" "$base/checksums.txt"
+grep " $file\$" checksums.txt | sha256sum -c -
+tar -xzf "$file" -C /usr/local/bin orderctl
+rm "$file" checksums.txt
+EOF
 ```
 
 ## Rule 21: Make the base image registry configurable
@@ -209,4 +221,21 @@ Every image definition MUST take the registry of its base images from a build ar
 ARG BASE_REGISTRY=docker.io
 FROM ${BASE_REGISTRY}/library/golang:1.23 AS build
 FROM ${BASE_REGISTRY}/library/alpine:3.25 AS full
+```
+
+## Rule 22: Write multi-command RUN steps as heredocs
+
+A `RUN` step that runs more than one command SHOULD be a heredoc with one command per line, not a chain of `&&` and `\`. A heredoc reads as a script, and a missing backslash cannot silently split it.
+
+- Make `set -eu` the first line, because a heredoc does not stop at a failing command by itself.
+- Use `EOF` as the delimiter, and put the closing `EOF` alone and unindented on its own line.
+- Keep a step with one command on one line. A long command MAY continue over several lines with `\`.
+- The build tool MUST support heredocs. Docker needs the syntax directive of Docker Rule 1.
+
+```dockerfile
+RUN <<EOF
+set -eu
+apk add --no-cache --root /rootfs --initdb alpine-release~3.25
+mkdir -m 1777 /rootfs/tmp
+EOF
 ```

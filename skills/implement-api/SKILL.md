@@ -1,6 +1,6 @@
 ---
 name: implement-api
-description: Follow the six-step workflow that turns a TypeSpec data model into an API contract, a lint and breaking-change check, a vulnerability scan, a client SDK and backend stubs. Use it for REST with OpenAPI, GraphQL or gRPC and protobuf when you set up code generation, CI commands or the tools for an API.
+description: Follow the six-step workflow that takes an API contract, written in its own schema language, through a lint and breaking-change check, a vulnerability scan, a client SDK and backend stubs. Use it for REST with OpenAPI, GraphQL or gRPC and protobuf when you set up code generation, CI commands or the tools for an API.
 paths:
   - "**/*.proto"
   - "**/*.{graphql,gql}"
@@ -10,7 +10,6 @@ paths:
   - "**/buf.gen.yaml"
   - "**/.spectral.yaml"
   - "**/oapi-codegen.yaml"
-  - "**/tspconfig.yaml"
 ---
 
 # Implement an API
@@ -29,7 +28,7 @@ This skill applies the workflows in the plugin's `rules/api/implementation/` fol
 | GraphQL | `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/graphql_workflow.md` |
 | gRPC and protobuf | `${CLAUDE_PLUGIN_ROOT}/rules/api/implementation/protobuf_workflow.md` |
 
-4. Use the `design-api` skill for the contract you write in Step 2 of the workflow, and the `model-data` skill when the TypeSpec model changes. The design rules win over the workflows.
+4. Use the `model-data` skill for the data model you write in Step 1 of the workflow, and the `design-api` skill for the contract you write in Step 2. The design rules win over the workflows.
 5. Read the project's `CLAUDE.md` for the `## API implementation` section. If it is missing, ask for the server and client languages. MUST NOT guess them.
 
 ## Step 2: Follow the six steps in order

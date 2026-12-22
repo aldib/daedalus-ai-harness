@@ -3,27 +3,27 @@ paths:
   - "**/*.{graphql,gql}"
   - "**/codegen.ts"
   - "**/gqlgen.yml"
-  - "**/tspconfig.yaml"
 ---
 
 # GraphQL Implementation Workflow
 
-These rules set the GraphQL steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning and pinning, and wins over this file. They apply when you build or change a GraphQL API. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/graphql_rules.md`, `rules/data/design/typespec_rules.md` and `rules/data/design/graphql_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
+These rules set the GraphQL steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning and pinning, and wins over this file. They apply when you build or change a GraphQL API. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/graphql_rules.md` and `rules/data/design/graphql_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
 
 ```text
-schema/generated/data-model.graphql   # Step 1, generated from TypeSpec
-schema/api/*.graphql                  # Step 2, hand-written API contract
+schema/model/shared.graphql   # Step 1, shared kernel
+schema/model/*.graphql        # Step 1, data model of the bounded context
+schema/api/*.graphql          # Step 2, API contract
 ```
 
 # Workflow
 
-## Step 1: Generate the GraphQL data model from TypeSpec
+## Step 1: Write the GraphQL data model
 
-Generate `schema/generated/data-model.graphql` from the TypeSpec model with the `@typespec/graphql` emitter. The output MUST meet `rules/data/design/graphql_rules.md`. Where the emitter cannot produce a required construct, record the gap as `rules/data/design/typespec_rules.md` Rule 3 requires.
+Write the types, interfaces, unions, enums, scalars and input types of the data model in `schema/model/`, following `rules/data/design/graphql_rules.md`. Use GraphQL's own constructs where the design needs them, such as an interface for shared fields and a union for variants.
 
 ## Step 2: Write the API contract against the data model
 
-Write the root types `Query`, `Mutation` and `Subscription` in `schema/api/`, following `rules/api/design/graphql_rules.md` and general Rule 3. Reference the generated types by name. MUST NOT redefine a type that TypeSpec generates.
+Write the root types `Query`, `Mutation` and `Subscription` in `schema/api/`, following `rules/api/design/graphql_rules.md` and general Rule 3. Reference the data model types by name. MUST NOT redefine a type of the data model.
 
 ## Step 3: Lint the schema and check for breaking changes
 
@@ -42,23 +42,6 @@ Generate one client SDK per client language from general Rule 1, with the tool i
 Generate resolver interfaces or stubs for the server language from general Rule 1, with the tool in the table under Commands. Hand-written resolvers MUST implement the generated interfaces.
 
 # Commands
-
-## Step 1: TypeSpec to GraphQL
-
-```yaml
-# tspconfig.yaml
-emit:
-  - "@typespec/graphql"
-options:
-  "@typespec/graphql":
-    emitter-output-dir: "{project-root}/schema/generated"
-    output-file: "data-model.graphql"
-```
-
-```bash
-npm install --save-exact @typespec/graphql
-npx tsp compile . --warn-as-error
-```
 
 ## Step 3: Lint and diff
 

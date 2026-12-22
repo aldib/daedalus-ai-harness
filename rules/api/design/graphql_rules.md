@@ -11,7 +11,7 @@ GraphQL case: `PascalCase` for types, `camelCase` for fields and arguments, `UPP
 
 ## Rule 1: Declare custom scalars for identifiers, times and decimals
 
-Declare `Uuid`, `Date`, `DateTime`, `Duration`, `DateInterval` and `Decimal` scalars, each with a `@specifiedBy` URL or a description of its format. They are generated from the TypeSpec shared kernel (`rules/data/design/typespec_rules.md` Rule 4). Use `Uuid` for every identifier. MUST NOT use the built-in `ID`, because it accepts any string. The server MUST reject a value that breaks its scalar's format, such as a `DateTime` without an offset.
+Declare `Uuid`, `Date`, `DateTime`, `Duration`, `DateInterval` and `Decimal` scalars, each with a `@specifiedBy` URL or a description of its format. Define them once, in the shared kernel schema (`rules/data/design/graphql_rules.md` Rule 1), with the formats of `rules/api/design/general_rules.md` Rule 16. Use `Uuid` for every identifier. MUST NOT use the built-in `ID`, because it accepts any string. The server MUST reject a value that breaks its scalar's format, such as a `DateTime` without an offset.
 
 ```graphql
 scalar Uuid @specifiedBy(url: "https://www.rfc-editor.org/rfc/rfc9562")

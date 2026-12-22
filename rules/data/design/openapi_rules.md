@@ -10,7 +10,7 @@ These rules apply when you express a data model as OpenAPI 3.1 schemas. They app
 ## Rule 1: One document per bounded context
 
 - Each bounded context MUST own its OpenAPI document. MUST NOT `$ref` a schema from another context's document (Data Rule 8).
-- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST come from the TypeSpec shared kernel (Data Rule 7). MUST NOT redefine them by hand.
+- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST be defined once, in the shared kernel document `openapi/model/shared.yaml`, and referenced with `$ref` (Data Rule 7). MUST NOT redefine them in a context's document.
 
 ## Rule 2: Entities are referenced by ID, components are embedded
 

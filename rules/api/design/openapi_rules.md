@@ -11,7 +11,7 @@ OpenAPI case: `PascalCase` schemas, `camelCase` properties and `operationId`, `k
 
 ## Rule 1: Define shared schemas once
 
-Define `Uuid`, `Date`, `DateTime`, `Duration`, `DateInterval`, `Money`, `CommandAccepted` and `Problem` in `components` and reference them everywhere. All but `Problem` are generated from the TypeSpec shared kernel (`rules/data/design/typespec_rules.md` Rule 5). Each string schema MUST carry the `pattern` from `rules/data/design/typespec_rules.md` Rule 4, because OpenAPI 3.1 treats `format` as an annotation that validators may ignore. MUST NOT use bare `format: date-time`, because it allows `Z`.
+Define `Uuid`, `Date`, `DateTime`, `Duration`, `DateInterval`, `Money`, `CommandAccepted` and `Problem` in `components` and reference them everywhere. All but `Problem` belong to the shared kernel document (`rules/data/design/openapi_rules.md` Rule 1). Each string schema MUST carry the `pattern` from `rules/api/design/general_rules.md` Rule 16, because OpenAPI 3.1 treats `format` as an annotation that validators may ignore. MUST NOT use bare `format: date-time`, because it allows `Z`.
 
 ```yaml
 Uuid:

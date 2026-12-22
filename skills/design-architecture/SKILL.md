@@ -1,8 +1,9 @@
 ---
 name: design-architecture
-description: Apply the shared architecture rules when you design, document or change a software architecture, such as C4 diagrams, a Structurizr workspace or an Architecture Decision Record (ADR). Use for systems, containers, components, relationships, deployment views and architecture decisions.
+description: Apply the shared architecture rules when you design, document or change a software architecture, such as C4 diagrams, a FINOS CALM architecture or pattern, or an Architecture Decision Record (ADR). Use for systems, containers, components, relationships, deployment views and architecture decisions.
 paths:
-  - "**/*.dsl"
+  - "**/*.architecture.json"
+  - "**/*.pattern.json"
   - "**/decisions/*.md"
   - "**/adr/*.md"
   - "**/.adr-dir"
@@ -20,15 +21,15 @@ This skill applies the rules in the plugin's `rules/architecture/design/` folder
 
 | You write | Rule file |
 |-----------|-----------|
-| A Structurizr workspace (`*.dsl`) | `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/structurizr_rules.md` |
+| A CALM architecture or pattern (`*.architecture.json`, `*.pattern.json`) | `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/calm_rules.md` |
 | An architecture decision | `${CLAUDE_PLUGIN_ROOT}/rules/architecture/design/adr_rules.md` |
 
 4. Read `${CLAUDE_PLUGIN_ROOT}/rules/api/design/general_rules.md` when the architecture carries commands, queries or events, because `rules/architecture/design/general_rules.md` Rule 17 depends on it.
 
 ## Step 2: Apply the rules
 
-Write the model as a Structurizr workspace unless the user names another tool. When a change is an important decision as `rules/architecture/design/general_rules.md` Rule 14 defines it, write an ADR for it in the same change.
+Write the model as a CALM architecture document unless the user names another tool. When a change is an important decision as `rules/architecture/design/general_rules.md` Rule 14 defines it, write an ADR for it in the same change.
 
 ## Step 3: Check before you finish
 
-Check the result against each numbered rule in the files you read, and fix every breach. If you can run `structurizr-cli validate -workspace workspace.dsl`, run it and fix every error. End your reply with the rule files you applied and any SHOULD you broke, with its reason.
+Check the result against each numbered rule in the files you read, and fix every breach. If you can run `calm validate -a <system>.architecture.json --strict`, run it and fix every error and warning. End your reply with the rule files you applied and any SHOULD you broke, with its reason.

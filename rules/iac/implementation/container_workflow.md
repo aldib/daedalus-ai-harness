@@ -127,10 +127,13 @@ FROM ${BASE_REGISTRY}/library/alpine:3.25 AS rootfs
 # /etc/passwd, group and hosts; release file for the scanner; TLS roots.
 # ca-certificates-bundle has no semantic version (Container Rule 6).
 # hadolint ignore=DL3018
-RUN apk add --no-cache --root /rootfs --initdb \
-      --keys-dir /etc/apk/keys --repositories-file /etc/apk/repositories \
-      alpine-baselayout-data~3.8 alpine-release~3.25 ca-certificates-bundle \
- && mkdir -m 1777 /rootfs/tmp
+RUN <<EOF
+set -eu
+apk add --no-cache --root /rootfs --initdb \
+  --keys-dir /etc/apk/keys --repositories-file /etc/apk/repositories \
+  alpine-baselayout-data~3.8 alpine-release~3.25 ca-certificates-bundle
+mkdir -m 1777 /rootfs/tmp
+EOF
 
 FROM scratch AS runtime
 COPY --from=rootfs /rootfs /

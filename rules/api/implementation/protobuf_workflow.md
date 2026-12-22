@@ -3,28 +3,27 @@ paths:
   - "**/*.proto"
   - "**/buf.yaml"
   - "**/buf.gen.yaml"
-  - "**/tspconfig.yaml"
 ---
 
 # Protobuf Implementation Workflow
 
-These rules set the protobuf and gRPC steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning, pinning and privacy, and wins over this file. They apply when you build or change a gRPC or other protobuf API. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/protobuf_rules.md`, `rules/data/design/typespec_rules.md` and `rules/data/design/protobuf_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
+These rules set the protobuf and gRPC steps of the workflow in `rules/api/implementation/general_rules.md`, which owns the languages, generated files, scanning, pinning and privacy, and wins over this file. They apply when you build or change a gRPC or other protobuf API. The design files win in any conflict: `rules/api/design/general_rules.md`, `rules/api/design/protobuf_rules.md` and `rules/data/design/protobuf_rules.md`. MUST, SHOULD and MAY are used as defined in `rules/general_rules.md`. "General Rule n" refers to `rules/api/implementation/general_rules.md`.
 
 ```text
-proto/generated/   # Step 1, messages and enums generated from TypeSpec
-proto/api/         # Step 2, hand-written services
+proto/model/       # Step 1, messages and enums, including the shared kernel
+proto/api/         # Step 2, services
 gen/<language>/    # Steps 5 and 6, generated code
 ```
 
 # Workflow
 
-## Step 1: Generate the protobuf data model from TypeSpec
+## Step 1: Write the protobuf data model
 
-Generate the messages and enums into `proto/generated/` with the `@typespec/protobuf` emitter. The emitter embeds every referenced model, so then run a project script from `scripts/` that replaces each field referencing an entity, a model decorated with `@entity` (`rules/data/design/typespec_rules.md` Rule 11), with a UUID `string` field named `<role>_id` with the same field number, and removes each to-many entity reference (`rules/data/design/protobuf_rules.md` Rule 2). The output MUST meet `rules/data/design/protobuf_rules.md`. Where the emitter cannot produce a required construct, record the gap as `rules/data/design/typespec_rules.md` Rule 3 requires. The emitter writes one file per package, such as `proto/generated/example/sales/v1.proto`. It writes no `buf.validate` annotations, so record that gap, and let handlers check the patterns of `rules/data/design/typespec_rules.md` Rule 4 in code until it does.
+Write the messages and enums in `proto/model/`, one package per bounded context, such as `proto/model/example/sales/v1/`, following `rules/data/design/protobuf_rules.md`. Use protobuf's own constructs where the design needs them, such as `oneof` for variants. Add a `buf.validate` rule to every field that the design constrains, including the patterns of `rules/api/design/general_rules.md` Rule 16.
 
 ## Step 2: Write the services against the data model
 
-Write the command and query services in `proto/api/`, following `rules/api/design/protobuf_rules.md` and general Rule 3. Import the generated messages. MUST NOT redefine a message or enum that TypeSpec generates. Declare `proto/generated` and `proto/api` as two modules of one Buf workspace, so services can import the generated files.
+Write the command and query services in `proto/api/`, following `rules/api/design/protobuf_rules.md` and general Rule 3. Import the data model messages. MUST NOT redefine a message or enum of the data model. Declare `proto/model` and `proto/api` as two modules of one Buf workspace, so services can import the generated files.
 
 ## Step 3: Lint, format and check for breaking changes
 
@@ -44,28 +43,13 @@ Generate service interfaces for the server language from general Rule 1 in the s
 
 # Commands
 
-## Step 1: TypeSpec to protobuf
-
-```yaml
-# tspconfig.yaml
-emit:
-  - "@typespec/protobuf"
-options:
-  "@typespec/protobuf":
-    emitter-output-dir: "{project-root}/proto/generated"
-```
-
-```bash
-npx tsp compile . --warn-as-error
-```
-
 ## Steps 2 and 3: Workspace, lint and diff
 
 ```yaml
 # buf.yaml; lint and breaking settings come from rules/api/design/protobuf_rules.md Rule 1
 version: v2
 modules:
-  - path: proto/generated
+  - path: proto/model
   - path: proto/api
 ```
 

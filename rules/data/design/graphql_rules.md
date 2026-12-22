@@ -11,7 +11,7 @@ These rules apply when you express a data model as a GraphQL schema. They apply 
 
 - Each bounded context MUST own its schema files. A type MUST NOT be defined in two contexts (Data Rule 8).
 - Refer to an entity of another context by an ID field named `<role>Id`, such as `buyerId: Uuid!`, never by its type (Data Rule 3).
-- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST come from the TypeSpec shared kernel (Data Rule 7). MUST NOT redefine them by hand.
+- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST be defined once, in the shared kernel schema `schema/model/shared.graphql` (Data Rule 7). MUST NOT redefine them in a context's files.
 
 ## Rule 2: References are named by role, with cardinality
 

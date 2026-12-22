@@ -28,7 +28,7 @@ This skill applies the rules in the plugin's `rules/api/design/` folder. Read th
 | GraphQL | `${CLAUDE_PLUGIN_ROOT}/rules/api/design/graphql_rules.md` |
 | gRPC and protobuf | `${CLAUDE_PLUGIN_ROOT}/rules/api/design/protobuf_rules.md` |
 
-4. If the API defines entities or value objects, also follow the `model-data` skill, because every data model is written in TypeSpec.
+4. If the API defines entities or value objects, also follow the `model-data` skill, and write them in the API's own schema language.
 5. To generate an SDK or stubs, or to set up CI for the API, also use the `implement-api` skill.
 
 ## Step 2: Apply the rules

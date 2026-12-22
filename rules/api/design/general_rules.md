@@ -1,6 +1,5 @@
 ---
 paths:
-  - "**/*.tsp"
   - "**/*.proto"
   - "**/*.{graphql,gql}"
   - "**/*openapi*.{yaml,yml,json}"
@@ -103,3 +102,16 @@ Use one error structure across the API. It MUST include a stable code and a huma
 ## Rule 15: Evolve additively
 
 Changes SHOULD be additive. MUST NOT remove or rename a field, or change its meaning, unless a new major version is published or the field was deprecated with an ISO 8601 retirement date that has passed. Each technology file states how versions and deprecations are marked.
+
+## Rule 16: Validate identifiers, dates and decimals with the shared patterns
+
+Every API MUST define `Uuid`, `Date`, `DateTime`, `Duration`, `DateInterval` and `Decimal` once, as strings, and MUST validate each with the pattern below. This table is the single source of the patterns. MUST NOT write other patterns for these types. The patterns avoid `\d` and `\.`, so they read the same in YAML, GraphQL and a `.proto` string literal.
+
+| Type | Pattern |
+|------|---------|
+| `Uuid` | `^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$` |
+| `Date` | `^[0-9]{4}-[0-9]{2}-[0-9]{2}$` |
+| `DateTime` | `^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?[+-][0-9]{2}:[0-9]{2}$` |
+| `Duration` | `^P([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.][0-9]+)?S)?)?$` |
+| `DateInterval` | `^[0-9]{4}-[0-9]{2}-[0-9]{2}/[0-9]{4}-[0-9]{2}-[0-9]{2}$` |
+| `Decimal` | `^-?[0-9]+([.][0-9]+)?$` |

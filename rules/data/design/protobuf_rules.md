@@ -10,7 +10,7 @@ These rules apply when you express a data model as proto3 messages. They apply `
 ## Rule 1: One package per bounded context
 
 - Each bounded context MUST own its package, such as `example.sales.v1`. MUST NOT import another context's package (Data Rule 8).
-- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST come from the TypeSpec shared kernel, emitted as a package such as `example.shared.v1`, and be imported (Data Rule 7). MUST NOT redefine them by hand.
+- `Money`, `Address`, `Auditable`, `MissingReason` and `Classification` MUST be defined once, in a shared kernel package such as `example.shared.v1`, and be imported (Data Rule 7). MUST NOT redefine them in a context's package.
 
 ## Rule 2: Entities are referenced by ID, components are embedded
 
